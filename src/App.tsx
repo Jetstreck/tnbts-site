@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MotionConfig } from 'motion/react';
+import { BookingDock, type BookingSelection } from './components/BookingDock';
+import { ClosingCTA } from './components/ClosingCTA';
+import { DestinationsSection } from './components/DestinationsSection';
+import { DiscoverSection } from './components/DiscoverSection';
+import { Footer } from './components/Footer';
+import { HeroSection } from './components/HeroSection';
+import { LatestInfoSection } from './components/LatestInfoSection';
+import { Navbar } from './components/Navbar';
+import { VisitorInfoSection } from './components/VisitorInfoSection';
+import {
+  VisitPlannerModal,
+  type ActiveModalState,
+} from './components/VisitPlannerModal';
+import { addDays } from './data/tnbtsData';
+import { LocaleProvider } from './hooks/useLocale';
+import type { DestinationId } from './types/tnbts';
+
+gsap.registerPlugin(ScrollTrigger);
+
+function HomePageContent() {
+  const today = useMemo(() => new Date(), []);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  const [selection, setSelection] = useState<BookingSelection>(() => ({
+    destinationId: 'bromo',
+    visitDate: addDays(today, 3),
+    visitors: 2,
+    nationality: 'wni',
+  }));
+
+  const [modal, setModal] = useState<ActiveModalState>({ kind: 'closed' });
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mediaQuery.matches) return;
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, {
+        offset: sectionId === 'booking-dock' ? -104 : -72,
+      });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const handleSelectDestinationForDock = useCallback(
+    (destinationId: DestinationId) => {
+      setSelection((prev) => ({ ...prev, destinationId }));
+      setModal({ kind: 'closed' });
+      scrollToSection('booking-dock');
+    },
+    [scrollToSection]
+  );
+
+  return (
+    <div className="min-h-screen bg-[#fafaf8] text-[#121b17]">
+      <Navbar
+        onNavigateSection={scrollToSection}
+        onOpenAuthModal={(mode) => setModal({ kind: 'auth', mode })}
+      />
+
+      <main>
+        {/* 1. HERO */}
+        <HeroSection
+          onPlanVisit={() => scrollToSection('booking-dock')}
+          onExploreDestinations={() => scrollToSection('destinasi')}
+        />
+
+        {/* 2. BOOKING WIDGET (Directly Below Hero) */}
+        <BookingDock
+          selection={selection}
+          today={today}
+          onChange={setSelection}
+          onProceed={() => setModal({ kind: 'booking-confirm' })}
+        />
+
+        {/* 3. DISCOVER THE DESTINATIONS */}
+        <DestinationsSection
+          onOpenDestination={(destinationId) =>
+            setModal({ kind: 'destination', destinationId })
+          }
+        />
+
+        {/* 4. THE BEAUTY OF TNBTS */}
+        <DiscoverSection />
+
+        {/* 5. PLAN YOUR VISIT */}
+        <VisitorInfoSection
+          onSelectCategory={(categoryId) => setModal({ kind: 'info', categoryId })}
+        />
+
+        {/* 6. LATEST INFORMATION */}
+        <LatestInfoSection />
+
+        {/* 7. FINAL BOOKING CTA */}
+        <ClosingCTA onStartBooking={() => scrollToSection('booking-dock')} />
+      </main>
+
+      {/* 8. FOOTER */}
+      <Footer
+        onNavigateSection={scrollToSection}
+        onStartBooking={() => scrollToSection('booking-dock')}
+      />
+
+      <VisitPlannerModal
+        modal={modal}
+        selection={selection}
+        onSelectDestinationForDock={handleSelectDestinationForDock}
+        onScrollToBookingDock={() => {
+          setModal({ kind: 'closed' });
+          scrollToSection('booking-dock');
+        }}
+        onClose={() => setModal({ kind: 'closed' })}
+      />
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <LocaleProvider>
+        <HomePageContent />
+      </LocaleProvider>
+    </MotionConfig>
+  );
+}
+
+export default App;
