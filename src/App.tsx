@@ -19,11 +19,31 @@ import {
 } from './components/VisitPlannerModal';
 import { addDays } from './data/tnbtsData';
 import { AuthProvider, useAuth } from './lib/auth';
-import { clearPendingBooking, peekPendingBooking, savePendingBooking } from './lib/bookingIntent';
+import { savePendingBooking } from './lib/bookingIntent';
+import { DashboardProvider } from './lib/dashboardStore';
 import { LocaleProvider } from './hooks/useLocale';
+import { DashboardLayout } from './components/dashboard/DashboardLayout';
+import { RequireVisitor } from './components/dashboard/RequireVisitor';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { OverviewPage } from './pages/dashboard/OverviewPage';
+import { BookingWizardPage } from './pages/dashboard/BookingWizardPage';
+import { BookingListPage } from './pages/dashboard/BookingListPage';
+import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
+import { RefundPage } from './pages/dashboard/RefundPage';
+import { ProfilePage } from './pages/dashboard/ProfilePage';
+import type { ReactNode } from 'react';
 import type { DestinationId } from './types/tnbts';
+
+function DashboardRoute({ children }: { children: ReactNode }) {
+  return (
+    <RequireVisitor>
+      <DashboardProvider>
+        <DashboardLayout>{children}</DashboardLayout>
+      </DashboardProvider>
+    </RequireVisitor>
+  );
+}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,16 +61,6 @@ function HomePageContent() {
   }));
 
   const [modal, setModal] = useState<ActiveModalState>({ kind: 'closed' });
-
-  // Resume a booking left mid-flow when the visitor had to sign in first.
-  useEffect(() => {
-    if (!user) return;
-    const pending = peekPendingBooking();
-    if (!pending) return;
-    setSelection(pending);
-    setModal({ kind: 'booking-confirm' });
-    clearPendingBooking();
-  }, [user]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -120,12 +130,8 @@ function HomePageContent() {
           today={today}
           onChange={setSelection}
           onProceed={() => {
-            if (!user) {
-              savePendingBooking(selection);
-              navigate('/login');
-              return;
-            }
-            setModal({ kind: 'booking-confirm' });
+            savePendingBooking(selection);
+            navigate(user ? '/pengunjung/pesan' : '/login');
           }}
         />
 
@@ -159,7 +165,6 @@ function HomePageContent() {
 
       <VisitPlannerModal
         modal={modal}
-        selection={selection}
         onSelectDestinationForDock={handleSelectDestinationForDock}
         onScrollToBookingDock={() => {
           setModal({ kind: 'closed' });
@@ -180,6 +185,54 @@ export function App() {
             <Route path="/" element={<HomePageContent />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="/pengunjung"
+              element={
+                <DashboardRoute>
+                  <OverviewPage />
+                </DashboardRoute>
+              }
+            />
+            <Route
+              path="/pengunjung/pesan"
+              element={
+                <DashboardRoute>
+                  <BookingWizardPage />
+                </DashboardRoute>
+              }
+            />
+            <Route
+              path="/pengunjung/booking"
+              element={
+                <DashboardRoute>
+                  <BookingListPage />
+                </DashboardRoute>
+              }
+            />
+            <Route
+              path="/pengunjung/booking/:id"
+              element={
+                <DashboardRoute>
+                  <BookingDetailPage />
+                </DashboardRoute>
+              }
+            />
+            <Route
+              path="/pengunjung/refund"
+              element={
+                <DashboardRoute>
+                  <RefundPage />
+                </DashboardRoute>
+              }
+            />
+            <Route
+              path="/pengunjung/profil"
+              element={
+                <DashboardRoute>
+                  <ProfilePage />
+                </DashboardRoute>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>

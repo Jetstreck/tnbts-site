@@ -38,3 +38,9 @@ export function peekPendingBooking(): BookingSelection | null {
 export function clearPendingBooking() {
   sessionStorage.removeItem(KEY);
 }
+
+export function resolvePostAuthPath(fromPath?: string | null): string {
+  if (peekPendingBooking()) return '/pengunjung/pesan';
+  if (fromPath) return fromPath;
+  return '/pengunjung';
+}

@@ -1,12 +1,16 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
+export type AccountRole = 'pengunjung' | 'gate' | 'admin';
+
 export interface AuthUser {
   name: string;
   email: string;
+  role: AccountRole;
 }
 
 interface StoredAccount extends AuthUser {
   password: string;
+  role: AccountRole;
 }
 
 export type AuthErrorCode =
@@ -62,7 +66,8 @@ function readSession(): AuthUser | null {
   const raw = fromLocal ?? fromSession;
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as AuthUser;
+    const parsed = JSON.parse(raw) as AuthUser;
+    return { ...parsed, role: parsed.role ?? 'pengunjung' };
   } catch {
     return null;
   }
@@ -96,7 +101,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!account || account.password !== password) {
         throw new AuthError('INVALID_CREDENTIALS');
       }
-      const sessionUser: AuthUser = { name: account.name, email: account.email };
+      const sessionUser: AuthUser = {
+        name: account.name,
+        email: account.email,
+        role: account.role ?? 'pengunjung',
+      };
       sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_KEY);
       const store = remember ? localStorage : sessionStorage;
@@ -128,9 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         name: name.trim(),
         email: normalizedEmail,
         password,
+        role: 'pengunjung',
       };
       writeAccounts([...accounts, newAccount]);
-      const sessionUser: AuthUser = { name: newAccount.name, email: newAccount.email };
+      const sessionUser: AuthUser = {
+        name: newAccount.name,
+        email: newAccount.email,
+        role: newAccount.role,
+      };
       localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
       setUser(sessionUser);
     } finally {

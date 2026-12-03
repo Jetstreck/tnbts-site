@@ -266,3 +266,7 @@ export function formatDateShort(date: Date, locale: Locale): string {
     year: 'numeric',
   }).format(date);
 }
+
+export function formatIDR(amount: number): string {
+  return `Rp ${amount.toLocaleString('id-ID')}`;
+}

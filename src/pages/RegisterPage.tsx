@@ -1,12 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Mail, User } from 'lucide-react';
 import { AuthField } from '../components/auth/AuthField';
 import { AuthLayout } from '../components/auth/AuthLayout';
 import { AuthPasswordField } from '../components/auth/AuthPasswordField';
 import { AuthSubmitButton } from '../components/auth/AuthSubmitButton';
 import { BookingContextBanner } from '../components/auth/BookingContextBanner';
-import { peekPendingBooking } from '../lib/bookingIntent';
+import { peekPendingBooking, resolvePostAuthPath } from '../lib/bookingIntent';
 import { AuthError, useAuth } from '../lib/auth';
 import { isValidEmail, MIN_PASSWORD_LENGTH } from '../lib/authValidation';
 import { useLocale } from '../hooks/useLocale';
@@ -24,6 +24,7 @@ export function RegisterPage() {
   const { locale, t } = useLocale();
   const { register, status } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const pendingBooking = useMemo(() => peekPendingBooking(), []);
 
   const [name, setName] = useState('');
@@ -72,7 +73,8 @@ export function RegisterPage() {
     try {
       setErrors({});
       await register({ name, email, password });
-      navigate('/');
+      const from = (location.state as { from?: string } | null)?.from;
+      navigate(resolvePostAuthPath(from));
     } catch (err) {
       if (err instanceof AuthError && err.code === 'EMAIL_EXISTS') {
         setErrors({
