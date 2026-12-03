@@ -23,8 +23,7 @@ export type ActiveModalState =
   | { kind: 'closed' }
   | { kind: 'booking-confirm' }
   | { kind: 'destination'; destinationId: DestinationId }
-  | { kind: 'info'; categoryId: PlanCategoryId }
-  | { kind: 'auth'; mode: 'signin' | 'register' };
+  | { kind: 'info'; categoryId: PlanCategoryId };
 
 interface VisitPlannerModalProps {
   modal: ActiveModalState;
@@ -306,65 +305,6 @@ export function VisitPlannerModal({
                         {t({ id: 'Mulai Pemesanan', en: 'Start Booking' })}
                       </span>
                       <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Sign-in / Registration Notice */}
-            {modal.kind === 'auth' && (
-              <div>
-                <div className="flex items-start justify-between border-b border-[#e2ebe5] bg-[#f6f7f6] px-6 py-5">
-                  <div>
-                    <p className="text-[13.5px] font-semibold text-[#1d4a3c]">
-                      {modal.mode === 'register'
-                        ? t({ id: 'Pendaftaran Akun', en: 'Account Registration' })
-                        : t({ id: 'Portal Pemohon', en: 'Applicant Portal' })}
-                    </p>
-                    <h3
-                      id="tnbts-modal-title"
-                      className="type-destination mt-1 text-[#121b17]"
-                    >
-                      {modal.mode === 'register'
-                        ? t({
-                            id: 'Buat Akun Pemohon SIMAKSI',
-                            en: 'Register SIMAKSI Account',
-                          })
-                        : t({
-                            id: 'Masuk untuk Melanjutkan Pemesanan',
-                            en: 'Sign In to Continue Booking',
-                          })}
-                    </h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label={t({ id: 'Tutup dialog', en: 'Close dialog' })}
-                    className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-[#cdd4d1] bg-white text-[#3f4944] transition-colors hover:bg-[#e8f1ec] hover:text-[#121b17]"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="space-y-4 p-6">
-                  <div className="flex items-start gap-3 rounded-xl bg-[#e8f1ec]/80 p-4 text-[14.5px] leading-[1.6] text-[#14342b]">
-                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#14342b]" />
-                    <p>
-                      {t({
-                        id: 'Halaman masuk akun, pendaftaran, dan pembayaran akan dilanjutkan setelah desain beranda publik ini disetujui.',
-                        en: 'Sign-in, registration, and payment pages will be developed in the next phase after this public homepage is approved.',
-                      })}
-                    </p>
-                  </div>
-
-                  <div className="flex justify-end pt-1">
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      className="inline-flex h-10.5 items-center rounded-full bg-[#14342b] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#1d4a3c]"
-                    >
-                      {t({ id: 'Kembali ke Beranda', en: 'Back to Homepage' })}
                     </button>
                   </div>
                 </div>

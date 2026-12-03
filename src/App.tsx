@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -17,7 +18,11 @@ import {
   type ActiveModalState,
 } from './components/VisitPlannerModal';
 import { addDays } from './data/tnbtsData';
+import { AuthProvider, useAuth } from './lib/auth';
+import { clearPendingBooking, peekPendingBooking, savePendingBooking } from './lib/bookingIntent';
 import { LocaleProvider } from './hooks/useLocale';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
 import type { DestinationId } from './types/tnbts';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -25,6 +30,8 @@ gsap.registerPlugin(ScrollTrigger);
 function HomePageContent() {
   const today = useMemo(() => new Date(), []);
   const lenisRef = useRef<Lenis | null>(null);
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [selection, setSelection] = useState<BookingSelection>(() => ({
     destinationId: 'bromo',
@@ -34,6 +41,16 @@ function HomePageContent() {
   }));
 
   const [modal, setModal] = useState<ActiveModalState>({ kind: 'closed' });
+
+  // Resume a booking left mid-flow when the visitor had to sign in first.
+  useEffect(() => {
+    if (!user) return;
+    const pending = peekPendingBooking();
+    if (!pending) return;
+    setSelection(pending);
+    setModal({ kind: 'booking-confirm' });
+    clearPendingBooking();
+  }, [user]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -87,7 +104,7 @@ function HomePageContent() {
     <div className="min-h-screen bg-[#fafaf8] text-[#121b17]">
       <Navbar
         onNavigateSection={scrollToSection}
-        onOpenAuthModal={(mode) => setModal({ kind: 'auth', mode })}
+        onOpenAuthModal={(mode) => navigate(mode === 'register' ? '/register' : '/login')}
       />
 
       <main>
@@ -102,7 +119,14 @@ function HomePageContent() {
           selection={selection}
           today={today}
           onChange={setSelection}
-          onProceed={() => setModal({ kind: 'booking-confirm' })}
+          onProceed={() => {
+            if (!user) {
+              savePendingBooking(selection);
+              navigate('/login');
+              return;
+            }
+            setModal({ kind: 'booking-confirm' });
+          }}
         />
 
         {/* 3. DISCOVER THE DESTINATIONS */}
@@ -151,7 +175,14 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <LocaleProvider>
-        <HomePageContent />
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<HomePageContent />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AuthProvider>
       </LocaleProvider>
     </MotionConfig>
   );
