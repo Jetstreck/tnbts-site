@@ -113,9 +113,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] lg:flex">
+    <div className="dashboard-atmosphere min-h-screen lg:flex">
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex lg:w-[264px] lg:shrink-0 lg:flex-col lg:bg-[#153F34]">
+      <aside className="sidebar-glass hidden lg:flex lg:w-[264px] lg:shrink-0 lg:flex-col">
         <div className="flex items-center gap-2.5 px-5 py-6">
           <BrandMark className="h-9 w-9 shrink-0" />
           <div className="leading-tight">
@@ -135,8 +135,8 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14.5px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-[#285849] text-white'
-                    : 'text-[#D5E5DC] hover:bg-white/8 hover:text-white'
+                    ? 'border border-white/15 bg-[#285849]/70 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-sm'
+                    : 'border border-transparent text-[#D5E5DC] hover:bg-white/8 hover:text-white'
                 }`
               }
             >
