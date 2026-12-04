@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   LayoutGrid,
   LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
   RotateCcw,
   Ticket,
   Undo2,
@@ -180,35 +180,63 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     <div className="dashboard-atmosphere min-h-screen lg:flex">
       {/* Desktop sidebar */}
       <aside
-        className={`sidebar-glass hidden lg:flex lg:shrink-0 lg:flex-col lg:transition-[width] lg:duration-300 lg:ease-in-out ${
-          collapsed ? 'lg:w-20' : 'lg:w-[264px]'
+        className={`sidebar-glass hidden lg:flex lg:shrink-0 lg:flex-col lg:transition-[width] lg:duration-400 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          collapsed ? 'lg:w-20' : 'lg:w-72'
         }`}
       >
         <div
-          className={`flex items-center gap-2.5 py-6 ${collapsed ? 'justify-center px-2' : 'px-5'}`}
+          className={`relative flex items-center justify-between py-6 transition-[padding] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            collapsed ? 'px-1.5' : 'px-4'
+          }`}
         >
-          <BrandMark className="h-9 w-9 shrink-0" />
+          {/* Collapsed-only: logo stacked above the toggle, centered as a unit so the logo's
+             horizontal axis always matches the nav icons below, and the toggle gets its own
+             row underneath instead of fighting the logo for horizontal space in an 80px rail. */}
           <div
-            className={`leading-tight overflow-hidden transition-all duration-200 ${
-              collapsed ? 'max-w-0 opacity-0' : 'max-w-[180px] opacity-100'
+            className={`pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              collapsed ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            <p className="whitespace-nowrap text-[12px] font-medium text-[#D5E5DC]">Portal Pengunjung</p>
-            <p className="whitespace-nowrap text-[14.5px] font-semibold tracking-[-0.01em] text-white">
-              Bromo Tengger Semeru
-            </p>
+            <BrandMark className="h-7 w-7 shrink-0" />
+            <button
+              type="button"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-label="Perluas sidebar"
+              aria-pressed
+              tabIndex={collapsed ? 0 : -1}
+              className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#D5E5DC]/90 transition-colors duration-200 hover:bg-[#285849]/40 hover:text-white"
+            >
+              <ChevronRight className="h-[18px] w-[18px]" strokeWidth={1.75} />
+            </button>
           </div>
-        </div>
-
-        <div className={`flex ${collapsed ? 'justify-center' : 'justify-end'} px-3 pb-2`}>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <BrandMark
+              className={`shrink-0 transition-[height,width,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed ? 'h-7 w-7 opacity-0' : 'h-9 w-9 opacity-100'
+              }`}
+            />
+            <div
+              className={`leading-tight overflow-hidden transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                collapsed ? 'max-w-0 -translate-x-2 opacity-0' : 'max-w-[170px] translate-x-0 opacity-100'
+              }`}
+            >
+              <p className="whitespace-nowrap text-[12px] font-medium text-[#D5E5DC]">Portal Pengunjung</p>
+              <p className="whitespace-nowrap text-[14.5px] font-semibold tracking-[-0.01em] text-white">
+                Bromo Tengger Semeru
+              </p>
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+            aria-label="Ciutkan sidebar"
             aria-pressed={collapsed}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#D5E5DC] transition-colors hover:bg-white/10 hover:text-white"
+            tabIndex={collapsed ? -1 : 0}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#D5E5DC]/90 transition-[color,background-color,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#285849]/40 hover:text-white ${
+              collapsed ? 'pointer-events-none opacity-0' : 'opacity-100'
+            }`}
           >
-            {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
+            <ChevronLeft className="h-[18px] w-[18px]" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -230,8 +258,8 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             >
               <item.icon className="h-[18px] w-[18px] shrink-0" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${
-                  collapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] opacity-100'
+                className={`overflow-hidden whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  collapsed ? 'max-w-0 -translate-x-2 opacity-0' : 'max-w-[160px] translate-x-0 opacity-100'
                 }`}
               >
                 {item.label}
