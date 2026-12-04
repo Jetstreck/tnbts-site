@@ -46,7 +46,7 @@ export function AuthPasswordField({
               ? t({ id: 'Sembunyikan kata sandi', en: 'Hide password' })
               : t({ id: 'Tampilkan kata sandi', en: 'Show password' })
           }
-          className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-[#78827e] transition-colors hover:bg-[#f6f7f6] hover:text-[#121b17]"
+          className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-md text-[#7c8575] transition-colors hover:bg-[#f1efe6] hover:text-[#202820]"
         >
           {visible ? (
             <EyeOff className="h-4 w-4" />

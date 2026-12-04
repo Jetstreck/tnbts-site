@@ -101,10 +101,10 @@ export function LoginPage() {
     >
       {pendingBooking && <BookingContextBanner selection={pendingBooking} />}
 
-      <h1 className="type-section-sm text-[#121b17]">
+      <h1 className="type-section-sm text-[#202820]">
         {t({ id: 'Selamat Datang Kembali', en: 'Welcome Back' })}
       </h1>
-      <p className="mt-3 text-[15px] leading-[1.6] text-[#49524f]">
+      <p className="mt-3 text-[15px] leading-[1.6] text-[#56604f]">
         {t({
           id: 'Masuk untuk melanjutkan perjalanan dan pemesanan Anda.',
           en: 'Sign in to continue your journey and booking.',
@@ -143,12 +143,12 @@ export function LoginPage() {
           placeholder="••••••••"
         />
 
-        <label className="flex items-center gap-2.5 text-[14px] text-[#29322e]">
+        <label className="flex items-center gap-2.5 text-[14px] text-[#3a4436]">
           <input
             type="checkbox"
             checked={remember}
             onChange={(e) => setRemember(e.target.checked)}
-            className="h-4 w-4 rounded accent-[#14342b]"
+            className="h-4 w-4 rounded accent-[#183f34]"
           />
           {t({ id: 'Ingat saya di perangkat ini', en: 'Remember me on this device' })}
         </label>
@@ -158,11 +158,11 @@ export function LoginPage() {
         </AuthSubmitButton>
       </form>
 
-      <p className="mt-7 text-center text-[14.5px] text-[#49524f]">
+      <p className="mt-7 text-center text-[14.5px] text-[#56604f]">
         {t({ id: 'Belum punya akun?', en: "Don't have an account?" })}{' '}
         <Link
           to="/register"
-          className="font-semibold text-[#14342b] underline-offset-2 hover:underline"
+          className="font-semibold text-[#183f34] underline-offset-2 hover:underline"
         >
           {t({ id: 'Daftar', en: 'Register' })}
         </Link>

@@ -30,7 +30,7 @@ export function DestinationsSection({ onOpenDestination }: DestinationsSectionPr
         transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
         className="max-w-2xl"
       >
-        <h2 className="type-section text-[#121b17]">
+        <h2 className="type-section text-[#202820]">
           {t({
             id: 'Tiga kawasan dalam satu lanskap vulkanik purba.',
             en: 'Three sanctuaries across one ancient volcanic landscape.',
@@ -49,7 +49,7 @@ export function DestinationsSection({ onOpenDestination }: DestinationsSectionPr
         <button
           type="button"
           onClick={() => onOpenDestination(bromo.id)}
-          className="group block w-full overflow-hidden rounded-lg bg-[#e8f1ec] text-left lg:col-span-8"
+          className="group block w-full overflow-hidden rounded-lg bg-[#e7eae1] text-left lg:col-span-8"
           aria-label={t(bromo.name)}
         >
           <div className="aspect-[16/10] w-full overflow-hidden">
@@ -63,16 +63,16 @@ export function DestinationsSection({ onOpenDestination }: DestinationsSectionPr
         </button>
 
         <div className="lg:col-span-4 lg:pb-2">
-          <h3 className="type-destination text-[#121b17]">
+          <h3 className="type-destination text-[#202820]">
             {t(bromo.name)}
           </h3>
-          <p className="mt-3 text-[16px] leading-[1.6] text-[#29322e]">
+          <p className="mt-3 text-[16px] leading-[1.6] text-[#3a4436]">
             {t(bromo.tagline)}
           </p>
           <button
             type="button"
             onClick={() => onOpenDestination(bromo.id)}
-            className="group mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#14342b] transition-colors hover:text-[#3e7b66]"
+            className="group mt-5 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#183f34] transition-colors hover:text-[#285849]"
           >
             <span>{t({ id: 'Lihat Kawasan', en: 'Explore Zone' })}</span>
             <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -93,7 +93,7 @@ export function DestinationsSection({ onOpenDestination }: DestinationsSectionPr
           <button
             type="button"
             onClick={() => onOpenDestination(regulo.id)}
-            className="group block w-full overflow-hidden rounded-lg bg-[#e8f1ec] text-left"
+            className="group block w-full overflow-hidden rounded-lg bg-[#e7eae1] text-left"
             aria-label={t(regulo.name)}
           >
             <div className="aspect-[4/5] w-full overflow-hidden">
@@ -107,16 +107,16 @@ export function DestinationsSection({ onOpenDestination }: DestinationsSectionPr
           </button>
 
           <div className="mt-6 max-w-md">
-            <h3 className="type-destination text-[#121b17]">
+            <h3 className="type-destination text-[#202820]">
               {t(regulo.name)}
             </h3>
-            <p className="mt-2.5 text-[16px] leading-[1.6] text-[#29322e]">
+            <p className="mt-2.5 text-[16px] leading-[1.6] text-[#3a4436]">
               {t(regulo.tagline)}
             </p>
             <button
               type="button"
               onClick={() => onOpenDestination(regulo.id)}
-              className="group mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#14342b] transition-colors hover:text-[#3e7b66]"
+              className="group mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#183f34] transition-colors hover:text-[#285849]"
             >
               <span>{t({ id: 'Lihat Kawasan', en: 'Explore Zone' })}</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -135,7 +135,7 @@ export function DestinationsSection({ onOpenDestination }: DestinationsSectionPr
           <button
             type="button"
             onClick={() => onOpenDestination(semeru.id)}
-            className="group block w-full overflow-hidden rounded-lg bg-[#e8f1ec] text-left"
+            className="group block w-full overflow-hidden rounded-lg bg-[#e7eae1] text-left"
             aria-label={t(semeru.name)}
           >
             <div className="aspect-[4/5] w-full overflow-hidden sm:aspect-[5/6]">
@@ -149,16 +149,16 @@ export function DestinationsSection({ onOpenDestination }: DestinationsSectionPr
           </button>
 
           <div className="mt-6 max-w-md">
-            <h3 className="type-destination text-[#121b17]">
+            <h3 className="type-destination text-[#202820]">
               {t(semeru.name)}
             </h3>
-            <p className="mt-2.5 text-[16px] leading-[1.6] text-[#29322e]">
+            <p className="mt-2.5 text-[16px] leading-[1.6] text-[#3a4436]">
               {t(semeru.tagline)}
             </p>
             <button
               type="button"
               onClick={() => onOpenDestination(semeru.id)}
-              className="group mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#14342b] transition-colors hover:text-[#3e7b66]"
+              className="group mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#183f34] transition-colors hover:text-[#285849]"
             >
               <span>{t({ id: 'Lihat Kawasan', en: 'Explore Zone' })}</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

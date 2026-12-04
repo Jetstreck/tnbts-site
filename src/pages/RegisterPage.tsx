@@ -123,10 +123,10 @@ export function RegisterPage() {
     >
       {pendingBooking && <BookingContextBanner selection={pendingBooking} />}
 
-      <h1 className="type-section-sm text-[#121b17]">
+      <h1 className="type-section-sm text-[#202820]">
         {t({ id: 'Buat Akun', en: 'Create Account' })}
       </h1>
-      <p className="mt-3 text-[15px] leading-[1.6] text-[#49524f]">
+      <p className="mt-3 text-[15px] leading-[1.6] text-[#56604f]">
         {t({
           id: 'Satu akun untuk mengelola seluruh pemesanan izin masuk kawasan TNBTS Anda.',
           en: 'One account to manage all your TNBTS entry permit reservations.',
@@ -188,12 +188,12 @@ export function RegisterPage() {
         />
 
         <div>
-          <label className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-[#29322e]">
+          <label className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-[#3a4436]">
             <input
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#14342b]"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#183f34]"
             />
             <span>
               {t({
@@ -214,11 +214,11 @@ export function RegisterPage() {
         </AuthSubmitButton>
       </form>
 
-      <p className="mt-7 text-center text-[14.5px] text-[#49524f]">
+      <p className="mt-7 text-center text-[14.5px] text-[#56604f]">
         {t({ id: 'Sudah punya akun?', en: 'Already have an account?' })}{' '}
         <Link
           to="/login"
-          className="font-semibold text-[#14342b] underline-offset-2 hover:underline"
+          className="font-semibold text-[#183f34] underline-offset-2 hover:underline"
         >
           {t({ id: 'Masuk', en: 'Sign In' })}
         </Link>

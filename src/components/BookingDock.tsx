@@ -61,13 +61,13 @@ export function BookingDock({
       })}
       className="relative z-30 mx-auto -mt-12 max-w-[1260px] px-4 sm:-mt-14 sm:px-8 lg:px-10"
     >
-      <div className="rounded-2xl border border-[#cdd4d1] bg-white shadow-[0_24px_60px_-28px_rgba(13,38,31,0.18)]">
+      <div className="rounded-2xl border border-[#d8cdb7] bg-white shadow-[0_24px_60px_-28px_rgba(13,38,31,0.18)]">
         {/* Clean Editorial Header */}
-        <div className="flex flex-col justify-between gap-2 border-b border-[#e2ebe5] px-5 py-5 sm:flex-row sm:items-baseline sm:px-7">
-          <h2 className="font-editorial text-[1.9rem] leading-[1.12] tracking-[-0.02em] text-[#121b17] sm:text-[2.2rem]">
+        <div className="flex flex-col justify-between gap-2 border-b border-[#e6e2d3] px-5 py-5 sm:flex-row sm:items-baseline sm:px-7">
+          <h2 className="font-editorial text-[1.9rem] leading-[1.12] tracking-[-0.02em] text-[#202820] sm:text-[2.2rem]">
             {t({ id: 'Rencanakan Kunjungan', en: 'Plan Your Visit' })}
           </h2>
-          <p className="text-[14.5px] leading-[1.55] text-[#29322e]">
+          <p className="text-[14.5px] leading-[1.55] text-[#3a4436]">
             {t({
               id: 'Pilih kawasan dan tanggal kedatangan tanpa perlu masuk akun terlebih dahulu.',
               en: 'Choose your destination and visit date before signing in.',
@@ -79,7 +79,7 @@ export function BookingDock({
         <div className="grid grid-cols-1 gap-4 p-5 sm:p-7 lg:grid-cols-12 lg:items-end lg:gap-4">
           {/* 1. Destination Selector */}
           <div ref={destRef} className="relative lg:col-span-4">
-            <label className="mb-1.5 block text-[14px] font-semibold text-[#121b17]">
+            <label className="mb-1.5 block text-[14px] font-semibold text-[#202820]">
               {t({ id: 'Destinasi', en: 'Destination' })}
             </label>
             <button
@@ -87,13 +87,13 @@ export function BookingDock({
               onClick={() => setDestOpen((v) => !v)}
               aria-expanded={destOpen}
               aria-haspopup="listbox"
-              className="flex h-12 w-full items-center justify-between gap-3 rounded-lg border border-[#cdd4d1] bg-white px-3.5 text-left transition-colors hover:border-[#14342b]"
+              className="flex h-12 w-full items-center justify-between gap-3 rounded-lg border border-[#d8cdb7] bg-white px-3.5 text-left transition-colors hover:border-[#183f34]"
             >
-              <span className="block truncate text-[15.5px] font-medium text-[#121b17]">
+              <span className="block truncate text-[15.5px] font-medium text-[#202820]">
                 {t(activeDest.name)}
               </span>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-[#3f4944] transition-transform duration-200 ${
+                className={`h-4 w-4 shrink-0 text-[#56604f] transition-transform duration-200 ${
                   destOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -107,7 +107,7 @@ export function BookingDock({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
-                  className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 divide-y divide-[#e2ebe5] overflow-hidden rounded-xl border border-[#cdd4d1] bg-white shadow-[0_20px_48px_-12px_rgba(18,27,23,0.16)]"
+                  className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 divide-y divide-[#e6e2d3] overflow-hidden rounded-xl border border-[#d8cdb7] bg-white shadow-[0_20px_48px_-12px_rgba(18,27,23,0.16)]"
                 >
                   {DESTINATIONS.map((dest) => {
                     const selected = dest.id === selection.destinationId;
@@ -123,14 +123,14 @@ export function BookingDock({
                           }}
                           className={`block w-full px-4 py-3 text-left transition-colors ${
                             selected
-                              ? 'bg-[#e8f1ec] text-[#14342b]'
-                              : 'hover:bg-[#f6f7f6]'
+                              ? 'bg-[#e7eae1] text-[#183f34]'
+                              : 'hover:bg-[#f1efe6]'
                           }`}
                         >
                           <span className="block text-[15px] font-semibold">
                             {t(dest.name)}
                           </span>
-                          <span className="mt-0.5 block text-[13.5px] text-[#3f4944]">
+                          <span className="mt-0.5 block text-[13.5px] text-[#56604f]">
                             {t(dest.stayRange)}
                           </span>
                         </button>
@@ -144,7 +144,7 @@ export function BookingDock({
 
           {/* 2. Visit Date */}
           <div className="lg:col-span-3">
-            <label className="mb-1.5 block text-[14px] font-semibold text-[#121b17]">
+            <label className="mb-1.5 block text-[14px] font-semibold text-[#202820]">
               {t({ id: 'Tanggal kunjungan', en: 'Visit date' })}
             </label>
             <CalendarPopover
@@ -157,10 +157,10 @@ export function BookingDock({
           {/* 3. Visitor Count & Category */}
           <div className="grid grid-cols-2 gap-3 lg:col-span-3">
             <div>
-              <label className="mb-1.5 block text-[14px] font-semibold text-[#121b17]">
+              <label className="mb-1.5 block text-[14px] font-semibold text-[#202820]">
                 {t({ id: 'Pengunjung', en: 'Visitors' })}
               </label>
-              <div className="flex h-12 items-center justify-between rounded-lg border border-[#cdd4d1] bg-white px-2">
+              <div className="flex h-12 items-center justify-between rounded-lg border border-[#d8cdb7] bg-white px-2">
                 <button
                   type="button"
                   onClick={() =>
@@ -170,7 +170,7 @@ export function BookingDock({
                     })
                   }
                   disabled={selection.visitors <= 1}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#121b17] transition-colors hover:bg-[#e8f1ec] disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#202820] transition-colors hover:bg-[#e7eae1] disabled:cursor-not-allowed disabled:opacity-35"
                   aria-label={t({
                     id: 'Kurangi jumlah pengunjung',
                     en: 'Decrease visitor count',
@@ -178,7 +178,7 @@ export function BookingDock({
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
-                <span className="text-[15.5px] font-semibold tabular-nums text-[#121b17]">
+                <span className="text-[15.5px] font-semibold tabular-nums text-[#202820]">
                   {selection.visitors}
                 </span>
                 <button
@@ -190,7 +190,7 @@ export function BookingDock({
                     })
                   }
                   disabled={selection.visitors >= 8}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#121b17] transition-colors hover:bg-[#e8f1ec] disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#202820] transition-colors hover:bg-[#e7eae1] disabled:cursor-not-allowed disabled:opacity-35"
                   aria-label={t({
                     id: 'Tambah jumlah pengunjung',
                     en: 'Increase visitor count',
@@ -202,10 +202,10 @@ export function BookingDock({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[14px] font-semibold text-[#121b17]">
+              <label className="mb-1.5 block text-[14px] font-semibold text-[#202820]">
                 {t({ id: 'Kategori', en: 'Category' })}
               </label>
-              <div className="grid h-12 grid-cols-2 rounded-lg border border-[#cdd4d1] bg-[#f6f7f6] p-1">
+              <div className="grid h-12 grid-cols-2 rounded-lg border border-[#d8cdb7] bg-[#f1efe6] p-1">
                 {(['wni', 'wna'] as const).map((nat) => {
                   const active = selection.nationality === nat;
                   return (
@@ -215,8 +215,8 @@ export function BookingDock({
                       onClick={() => onChange({ ...selection, nationality: nat })}
                       className={`rounded-md text-[13.5px] font-semibold uppercase transition-all ${
                         active
-                          ? 'bg-[#14342b] text-white'
-                          : 'text-[#3f4944] hover:text-[#121b17]'
+                          ? 'bg-[#183f34] text-white'
+                          : 'text-[#56604f] hover:text-[#202820]'
                       }`}
                     >
                       {nat}
@@ -232,7 +232,7 @@ export function BookingDock({
             <button
               type="button"
               onClick={onProceed}
-              className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#14342b] px-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#1d4a3c]"
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#183f34] px-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#285849]"
             >
               <span>{t({ id: 'Lanjutkan', en: 'Continue' })}</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />

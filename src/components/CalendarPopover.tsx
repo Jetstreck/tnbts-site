@@ -92,12 +92,12 @@ export function CalendarPopover({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="flex h-12 w-full items-center justify-between gap-3 rounded-lg border border-[#cdd4d1] bg-white px-3.5 text-left transition-colors hover:border-[#14342b] focus-visible:border-[#14342b]"
+        className="flex h-12 w-full items-center justify-between gap-3 rounded-lg border border-[#d8cdb7] bg-white px-3.5 text-left transition-colors hover:border-[#183f34] focus-visible:border-[#183f34]"
       >
-        <span className="block truncate text-[15.5px] font-semibold text-[#121b17]">
+        <span className="block truncate text-[15.5px] font-semibold text-[#202820]">
           {formatDateShort(selectedDate, locale)}
         </span>
-        <CalendarDays className="h-4 w-4 shrink-0 text-[#235848]" />
+        <CalendarDays className="h-4 w-4 shrink-0 text-[#285849]" />
       </button>
 
       <AnimatePresence>
@@ -112,7 +112,7 @@ export function CalendarPopover({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-            className="absolute left-0 top-[calc(100%+8px)] z-40 w-[300px] rounded-xl border border-[#cdd4d1] bg-white p-4 shadow-[0_20px_48px_-12px_rgba(18,27,23,0.16)] sm:w-[316px]"
+            className="absolute left-0 top-[calc(100%+8px)] z-40 w-[300px] rounded-xl border border-[#d8cdb7] bg-white p-4 shadow-[0_20px_48px_-12px_rgba(18,27,23,0.16)] sm:w-[316px]"
           >
             <div className="mb-3 flex items-center justify-between">
               <button
@@ -123,13 +123,13 @@ export function CalendarPopover({
                     (m) => new Date(m.getFullYear(), m.getMonth() - 1, 1)
                   )
                 }
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e2ebe5] text-[#121b17] transition-colors hover:bg-[#e8f1ec] disabled:cursor-not-allowed disabled:opacity-30"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e6e2d3] text-[#202820] transition-colors hover:bg-[#e7eae1] disabled:cursor-not-allowed disabled:opacity-30"
                 aria-label={t({ id: 'Bulan sebelumnya', en: 'Previous month' })}
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
 
-              <span className="text-[15px] font-semibold capitalize text-[#121b17]">
+              <span className="text-[15px] font-semibold capitalize text-[#202820]">
                 {monthLabel}
               </span>
 
@@ -141,7 +141,7 @@ export function CalendarPopover({
                     (m) => new Date(m.getFullYear(), m.getMonth() + 1, 1)
                   )
                 }
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e2ebe5] text-[#121b17] transition-colors hover:bg-[#e8f1ec] disabled:cursor-not-allowed disabled:opacity-30"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#e6e2d3] text-[#202820] transition-colors hover:bg-[#e7eae1] disabled:cursor-not-allowed disabled:opacity-30"
                 aria-label={t({ id: 'Bulan berikutnya', en: 'Next month' })}
               >
                 <ChevronRight className="h-4 w-4" />
@@ -152,7 +152,7 @@ export function CalendarPopover({
               {weekdays.map((day) => (
                 <span
                   key={day}
-                  className="py-1 text-[12.5px] font-semibold text-[#3f4944]"
+                  className="py-1 text-[12.5px] font-semibold text-[#56604f]"
                 >
                   {day}
                 </span>
@@ -179,10 +179,10 @@ export function CalendarPopover({
                     }}
                     className={`flex h-9 w-full items-center justify-center rounded-lg text-[14px] font-medium tabular-nums transition-colors ${
                       isSelected
-                        ? 'bg-[#14342b] font-semibold text-white'
+                        ? 'bg-[#183f34] font-semibold text-white'
                         : disabled
-                          ? 'cursor-not-allowed text-[#a3aea7]'
-                          : 'text-[#121b17] hover:bg-[#e8f1ec] hover:text-[#14342b]'
+                          ? 'cursor-not-allowed text-[#8c9186]'
+                          : 'text-[#202820] hover:bg-[#e7eae1] hover:text-[#183f34]'
                     }`}
                   >
                     {day.getDate()}
@@ -191,7 +191,7 @@ export function CalendarPopover({
               })}
             </div>
 
-            <p className="mt-3 border-t border-[#e2ebe5] pt-2.5 text-[13px] leading-[1.45] text-[#3f4944]">
+            <p className="mt-3 border-t border-[#e6e2d3] pt-2.5 text-[13px] leading-[1.45] text-[#56604f]">
               {t({
                 id: 'Pemesanan dibuka mulai besok hingga 30 hari ke depan.',
                 en: 'Reservations open from tomorrow up to 30 days ahead.',

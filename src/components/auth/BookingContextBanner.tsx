@@ -13,15 +13,15 @@ export function BookingContextBanner({ selection }: BookingContextBannerProps) {
     DESTINATIONS.find((d) => d.id === selection.destinationId) ?? DESTINATIONS[0];
 
   return (
-    <div className="mb-7 flex items-start gap-3 rounded-xl bg-[#e8f1ec]/80 p-4 text-[13.5px] leading-[1.55] text-[#14342b]">
+    <div className="mb-7 flex items-start gap-3 rounded-xl bg-[#e7eae1]/80 p-4 text-[13.5px] leading-[1.55] text-[#183f34]">
       <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
         <p className="font-semibold">{t(dest.name)}</p>
-        <p className="mt-0.5 inline-flex items-center gap-1.5 text-[#1d4a3c]">
+        <p className="mt-0.5 inline-flex items-center gap-1.5 text-[#285849]">
           <Calendar className="h-3.5 w-3.5" />
           {formatDateLong(selection.visitDate, locale)}
         </p>
-        <p className="mt-1.5 text-[#1d4a3c]">
+        <p className="mt-1.5 text-[#285849]">
           {t({
             id: 'Pemesanan Anda akan dilanjutkan setelah proses ini selesai.',
             en: 'Your booking will continue once this is complete.',

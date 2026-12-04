@@ -48,6 +48,7 @@ export const DESTINATIONS: DestinationInfo[] = [
       id: 'Kaldera Lautan Pasir Bromo, Pura Luhur Poten, dan lereng Gunung Batok diselimuti kabut fajar',
       en: 'Bromo Sea of Sand caldera, Pura Luhur Poten, and Mount Batok ridges in morning mist',
     },
+    coordinates: { lat: -7.9425, lng: 112.953 },
   },
   {
     id: 'ranu-regulo',
@@ -91,6 +92,7 @@ export const DESTINATIONS: DestinationInfo[] = [
       id: 'Danau Ranu Regulo berair tenang memantulkan hutan pegunungan berkabut di pagi hari',
       en: 'Still waters of Lake Ranu Regulo reflecting misty montane forest at dawn',
     },
+    coordinates: { lat: -8.013, lng: 112.923 },
   },
   {
     id: 'semeru',
@@ -134,6 +136,7 @@ export const DESTINATIONS: DestinationInfo[] = [
       id: 'Puncak Gunung Semeru menjulang di balik padang rumput Ranu Kumbolo di pagi cerah',
       en: 'Mount Semeru volcanic cone rising above the Ranu Kumbolo highland valley at sunrise',
     },
+    coordinates: { lat: -8.1078, lng: 112.92 },
   },
 ];
 

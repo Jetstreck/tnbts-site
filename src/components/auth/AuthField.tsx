@@ -22,13 +22,13 @@ export function AuthField({
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 block text-[14px] font-semibold text-[#121b17]"
+        className="mb-1.5 block text-[14px] font-semibold text-[#202820]"
       >
         {label}
       </label>
       <div className="relative">
         {icon && (
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-[#78827e]">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-[#7c8575]">
             {icon}
           </span>
         )}
@@ -36,12 +36,12 @@ export function AuthField({
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={errorId}
-          className={`h-12 w-full rounded-lg border bg-white text-[15.5px] text-[#121b17] transition-colors placeholder:text-[#a3aea7] focus:outline-none ${
+          className={`h-12 w-full rounded-lg border bg-white text-[15.5px] text-[#202820] transition-colors placeholder:text-[#8c9186] focus:outline-none ${
             icon ? 'pl-11' : 'pl-3.5'
           } ${rightSlot ? 'pr-11' : 'pr-3.5'} ${
             error
               ? 'border-[#b42318] focus:border-[#b42318] focus:ring-2 focus:ring-[#b42318]/15'
-              : 'border-[#cdd4d1] focus:border-[#14342b] focus:ring-2 focus:ring-[#14342b]/12'
+              : 'border-[#d8cdb7] focus:border-[#183f34] focus:ring-2 focus:ring-[#183f34]/12'
           } ${className ?? ''}`}
           {...inputProps}
         />

@@ -12,7 +12,7 @@ export function ClosingCTA({ onStartBooking }: ClosingCTAProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="relative overflow-hidden bg-[#0c0d0c] py-28 text-white sm:py-36 lg:py-44">
+    <section className="relative overflow-hidden bg-[#0e1310] py-28 text-white sm:py-36 lg:py-44">
       <img
         src="/images/cta-horizon.jpg"
         alt={t({
@@ -50,7 +50,7 @@ export function ClosingCTA({ onStartBooking }: ClosingCTAProps) {
             <button
               type="button"
               onClick={onStartBooking}
-              className="group inline-flex h-12.5 items-center gap-2.5 rounded-full bg-white px-7 text-[15px] font-semibold text-[#14342b] transition-colors duration-200 hover:bg-[#e8f1ec]"
+              className="group inline-flex h-12.5 items-center gap-2.5 rounded-full bg-white px-7 text-[15px] font-semibold text-[#183f34] transition-colors duration-200 hover:bg-[#e7eae1]"
             >
               <span>
                 {t({

@@ -34,10 +34,10 @@ export function VisitorInfoSection({ onSelectCategory }: VisitorInfoSectionProps
           transition={{ duration: 0.75, ease: EASE_EDITORIAL }}
           className="lg:col-span-4"
         >
-          <h2 className="type-section-sm text-[#121b17]">
+          <h2 className="type-section-sm text-[#202820]">
             {t({ id: 'Rencanakan Kunjungan', en: 'Plan Your Visit' })}
           </h2>
-          <p className="mt-4 text-[16px] leading-[1.65] text-[#29322e]">
+          <p className="mt-4 text-[16px] leading-[1.65] text-[#3a4436]">
             {t({
               id: 'Panduan praktis sebelum memasuki kawasan taman nasional.',
               en: 'Essential guidance before entering the national park.',
@@ -46,7 +46,7 @@ export function VisitorInfoSection({ onSelectCategory }: VisitorInfoSectionProps
         </motion.div>
 
         {/* Right Clean Editorial Index */}
-        <div className="divide-y divide-[#e2ebe5] border-y border-[#e2ebe5] lg:col-span-7 lg:col-start-6">
+        <div className="divide-y divide-[#e6e2d3] border-y border-[#e6e2d3] lg:col-span-7 lg:col-start-6">
           {PLAN_VISIT_CATEGORIES.map((item, idx) => {
             const Icon = CATEGORY_ICONS[item.id];
             return (
@@ -58,20 +58,20 @@ export function VisitorInfoSection({ onSelectCategory }: VisitorInfoSectionProps
                 viewport={VIEWPORT_ONCE}
                 transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE_EDITORIAL }}
                 onClick={() => onSelectCategory(item.id)}
-                className="group flex w-full items-center justify-between gap-6 py-6 text-left transition-colors hover:bg-[#f6f7f6]/60 sm:px-2"
+                className="group flex w-full items-center justify-between gap-6 py-6 text-left transition-colors hover:bg-[#f1efe6]/60 sm:px-2"
               >
                 <div className="flex items-start gap-4">
-                  <Icon className="mt-1 h-5 w-5 shrink-0 text-[#14342b]" strokeWidth={1.75} />
+                  <Icon className="mt-1 h-5 w-5 shrink-0 text-[#183f34]" strokeWidth={1.75} />
                   <div>
-                    <h3 className="text-[18px] font-semibold text-[#121b17] transition-colors group-hover:text-[#14342b]">
+                    <h3 className="text-[18px] font-semibold text-[#202820] transition-colors group-hover:text-[#183f34]">
                       {t(item.title)}
                     </h3>
-                    <p className="mt-1 text-[15px] leading-[1.55] text-[#3f4944]">
+                    <p className="mt-1 text-[15px] leading-[1.55] text-[#56604f]">
                       {t(item.shortLine)}
                     </p>
                   </div>
                 </div>
-                <ArrowRight className="h-4.5 w-4.5 shrink-0 text-[#3f4944] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#14342b]" />
+                <ArrowRight className="h-4.5 w-4.5 shrink-0 text-[#56604f] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#183f34]" />
               </motion.button>
             );
           })}

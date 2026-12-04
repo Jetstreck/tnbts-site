@@ -10,10 +10,19 @@ interface NavbarProps {
   onOpenAuthModal: (mode: 'signin' | 'register') => void;
 }
 
+const NAV_LINKS = [
+  { id: 'destinasi', label: { id: 'Destinasi', en: 'Destinations' } },
+  { id: 'peta-kawasan', label: { id: 'Peta Kawasan', en: 'Explore Map' } },
+  { id: 'pengalaman', label: { id: 'Pengalaman', en: 'Experiences' } },
+  { id: 'cara-pesan', label: { id: 'Tata Cara', en: 'How to Book' } },
+  { id: 'informasi', label: { id: 'Informasi', en: 'Information' } },
+];
+
 export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
   const { locale, toggleLocale, t } = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>('top');
 
   useEffect(() => {
     const onScroll = () => {
@@ -24,6 +33,30 @@ export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Scroll-spy: highlight whichever section currently occupies the
+  // viewport anchor band, so the capsule nav reflects real scroll position.
+  useEffect(() => {
+    const sectionIds = ['top', ...NAV_LINKS.map((link) => link.id)];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveId(visible.target.id);
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
+    );
+
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
     return () => {
@@ -31,12 +64,7 @@ export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
     };
   }, [mobileOpen]);
 
-  const navLinks = [
-    { id: 'destinasi', label: { id: 'Destinasi', en: 'Destinations' } },
-    { id: 'jelajah', label: { id: 'Tentang TNBTS', en: 'About TNBTS' } },
-    { id: 'cara-pesan', label: { id: 'Tata Cara', en: 'How to Book' } },
-    { id: 'informasi', label: { id: 'Informasi', en: 'Information' } },
-  ];
+  const navLinks = NAV_LINKS;
 
   const handleLinkClick = (id: string) => {
     setMobileOpen(false);
@@ -47,7 +75,7 @@ export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
     <>
       <header className="pointer-events-none fixed inset-x-0 top-3.5 z-50 px-4 sm:top-5 sm:px-6 lg:px-10">
         <div
-          className={`pointer-events-auto mx-auto flex h-14 max-w-[1260px] items-center justify-between rounded-full border px-3.5 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-500 ease-out sm:h-15 sm:px-5 ${
+          className={`pointer-events-auto mx-auto flex h-12.5 max-w-[1220px] items-center justify-between rounded-full border px-3 transition-[background-color,border-color,backdrop-filter,box-shadow] duration-500 ease-out sm:h-13.5 sm:px-4.5 ${
             scrolled
               ? 'border-white/20 bg-neutral-950/68 text-white shadow-[0_8px_28px_-14px_rgba(0,0,0,0.32)] backdrop-blur-xl'
               : 'border-white/18 bg-black/28 text-white backdrop-blur-md'
@@ -82,19 +110,30 @@ export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
             className="hidden items-center gap-7 lg:flex"
             aria-label={t({ id: 'Navigasi utama', en: 'Main navigation' })}
           >
-            {navLinks.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLinkClick(item.id);
-                }}
-                className="py-1 text-[14.5px] font-medium text-white/92 whitespace-nowrap transition-colors hover:text-white"
-              >
-                {t(item.label)}
-              </a>
-            ))}
+            {navLinks.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleLinkClick(item.id);
+                  }}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`relative py-1 text-[14px] font-medium whitespace-nowrap transition-colors ${
+                    isActive ? 'text-white' : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {t(item.label)}
+                  <span
+                    className={`absolute -bottom-1 left-0 h-[1.5px] w-full origin-left scale-x-0 bg-white transition-transform duration-300 ${
+                      isActive ? 'scale-x-100' : ''
+                    }`}
+                  />
+                </a>
+              );
+            })}
           </nav>
 
           {/* Right: Language + Daftar + Masuk */}
@@ -131,7 +170,7 @@ export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
             <button
               type="button"
               onClick={() => onOpenAuthModal('signin')}
-              className="hidden h-9.5 items-center rounded-full bg-white px-4.5 text-[14.5px] font-semibold text-[#14342b] transition-colors hover:bg-[#e8f1ec] sm:inline-flex"
+              className="hidden h-9.5 items-center rounded-full bg-white px-4.5 text-[14.5px] font-semibold text-[#183f34] transition-colors hover:bg-[#e7eae1] sm:inline-flex"
             >
               {t({ id: 'Masuk', en: 'Sign in' })}
             </button>
@@ -158,7 +197,7 @@ export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#0d261f] px-6 pb-8 pt-26 text-white lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#153f34] px-6 pb-8 pt-26 text-white lg:hidden"
           >
             <nav
               className="flex flex-col divide-y divide-white/12 border-y border-white/12"
@@ -196,7 +235,7 @@ export function Navbar({ onNavigateSection, onOpenAuthModal }: NavbarProps) {
                     setMobileOpen(false);
                     onOpenAuthModal('signin');
                   }}
-                  className="flex h-12 items-center justify-center rounded-full bg-white text-[15px] font-semibold text-[#14342b] transition-colors hover:bg-[#e8f1ec]"
+                  className="flex h-12 items-center justify-center rounded-full bg-white text-[15px] font-semibold text-[#183f34] transition-colors hover:bg-[#e7eae1]"
                 >
                   {t({ id: 'Masuk', en: 'Sign in' })}
                 </button>

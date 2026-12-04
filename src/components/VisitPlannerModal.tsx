@@ -69,12 +69,12 @@ export function VisitPlannerModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-            className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#cdd4d1] bg-white shadow-2xl"
+            className="relative z-10 max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#d8cdb7] bg-white shadow-2xl"
           >
             {/* Destination Detail View */}
             {modal.kind === 'destination' && inspectedDest && (
               <div>
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#14342b]">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#183f34]">
                   <img
                     src={inspectedDest.image}
                     alt={t(inspectedDest.imageAlt)}
@@ -100,21 +100,21 @@ export function VisitPlannerModal({
                 </div>
 
                 <div className="space-y-5 p-6">
-                  <p className="text-[16px] leading-[1.65] text-[#29322e]">
+                  <p className="text-[16px] leading-[1.65] text-[#3a4436]">
                     {t(inspectedDest.summary)}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-[#e2ebe5] py-3.5 text-[14.5px] text-[#29322e]">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-[#e6e2d3] py-3.5 text-[14.5px] text-[#3a4436]">
                     <span className="inline-flex items-center gap-2 font-medium">
-                      <MapPin className="h-4 w-4 text-[#235848]" />
+                      <MapPin className="h-4 w-4 text-[#285849]" />
                       {inspectedDest.gates.join(' · ')}
                     </span>
-                    <span className="text-[#a3aea7]">·</span>
+                    <span className="text-[#8c9186]">·</span>
                     <span>{t(inspectedDest.stayRange)}</span>
                   </div>
 
                   <div>
-                    <p className="mb-3 text-[14px] font-semibold text-[#14342b]">
+                    <p className="mb-3 text-[14px] font-semibold text-[#183f34]">
                       {t({
                         id: 'Yang perlu disiapkan',
                         en: 'Preparation requirements',
@@ -124,9 +124,9 @@ export function VisitPlannerModal({
                       {inspectedDest.requirements[locale].map((req) => (
                         <li
                           key={req}
-                          className="flex items-start gap-2.5 text-[14.5px] leading-[1.55] text-[#29322e]"
+                          className="flex items-start gap-2.5 text-[14.5px] leading-[1.55] text-[#3a4436]"
                         >
-                          <Check className="mt-1 h-4 w-4 shrink-0 text-[#235848]" />
+                          <Check className="mt-1 h-4 w-4 shrink-0 text-[#285849]" />
                           <span>{req}</span>
                         </li>
                       ))}
@@ -137,14 +137,14 @@ export function VisitPlannerModal({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="inline-flex h-11 items-center rounded-full border border-[#cdd4d1] px-5 text-[14.5px] font-medium text-[#29322e] transition-colors hover:bg-[#f6f7f6]"
+                      className="inline-flex h-11 items-center rounded-full border border-[#d8cdb7] px-5 text-[14.5px] font-medium text-[#3a4436] transition-colors hover:bg-[#f1efe6]"
                     >
                       {t({ id: 'Tutup', en: 'Close' })}
                     </button>
                     <button
                       type="button"
                       onClick={() => onSelectDestinationForDock(inspectedDest.id)}
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#14342b] px-5.5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#1d4a3c]"
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#183f34] px-5.5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#285849]"
                     >
                       <span>
                         {t({ id: 'Pilih Tanggal Kunjungan', en: 'Choose Visit Date' })}
@@ -159,14 +159,14 @@ export function VisitPlannerModal({
             {/* Visitor Information Category View */}
             {modal.kind === 'info' && inspectedCategory && (
               <div>
-                <div className="flex items-start justify-between border-b border-[#e2ebe5] bg-[#f6f7f6] px-6 py-5">
+                <div className="flex items-start justify-between border-b border-[#e6e2d3] bg-[#f1efe6] px-6 py-5">
                   <div>
-                    <p className="text-[13.5px] font-semibold text-[#1d4a3c]">
+                    <p className="text-[13.5px] font-semibold text-[#285849]">
                       {t({ id: 'Informasi Pengunjung', en: 'Visitor Guide' })}
                     </p>
                     <h3
                       id="tnbts-modal-title"
-                      className="type-destination mt-1 text-[#121b17]"
+                      className="type-destination mt-1 text-[#202820]"
                     >
                       {t(inspectedCategory.title)}
                     </h3>
@@ -175,7 +175,7 @@ export function VisitPlannerModal({
                     type="button"
                     onClick={onClose}
                     aria-label={t({ id: 'Tutup dialog', en: 'Close dialog' })}
-                    className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-[#cdd4d1] bg-white text-[#3f4944] transition-colors hover:bg-[#e8f1ec] hover:text-[#121b17]"
+                    className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-[#d8cdb7] bg-white text-[#56604f] transition-colors hover:bg-[#e7eae1] hover:text-[#202820]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -186,9 +186,9 @@ export function VisitPlannerModal({
                     {inspectedCategory.details[locale].map((line) => (
                       <li
                         key={line}
-                        className="flex items-start gap-2.5 text-[15.5px] leading-[1.6] text-[#29322e]"
+                        className="flex items-start gap-2.5 text-[15.5px] leading-[1.6] text-[#3a4436]"
                       >
-                        <Check className="mt-1 h-4 w-4 shrink-0 text-[#235848]" />
+                        <Check className="mt-1 h-4 w-4 shrink-0 text-[#285849]" />
                         <span>{line}</span>
                       </li>
                     ))}
@@ -198,14 +198,14 @@ export function VisitPlannerModal({
                     <button
                       type="button"
                       onClick={onClose}
-                      className="inline-flex h-10.5 items-center rounded-full border border-[#cdd4d1] px-5 text-[14.5px] font-medium text-[#29322e] transition-colors hover:bg-[#f6f7f6]"
+                      className="inline-flex h-10.5 items-center rounded-full border border-[#d8cdb7] px-5 text-[14.5px] font-medium text-[#3a4436] transition-colors hover:bg-[#f1efe6]"
                     >
                       {t({ id: 'Tutup', en: 'Close' })}
                     </button>
                     <button
                       type="button"
                       onClick={onScrollToBookingDock}
-                      className="inline-flex h-10.5 items-center gap-2 rounded-full bg-[#14342b] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#1d4a3c]"
+                      className="inline-flex h-10.5 items-center gap-2 rounded-full bg-[#183f34] px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-[#285849]"
                     >
                       <span>
                         {t({ id: 'Mulai Pemesanan', en: 'Start Booking' })}

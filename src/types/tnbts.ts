@@ -26,6 +26,8 @@ export interface DestinationInfo {
   requirements: { id: string[]; en: string[] };
   image: string;
   imageAlt: BilingualText;
+  /** Approximate public coordinates for the map explorer — not an official survey boundary. */
+  coordinates: { lat: number; lng: number };
 }
 
 export interface PlanCategoryItem {

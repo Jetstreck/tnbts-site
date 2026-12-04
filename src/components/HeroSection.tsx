@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDownRight } from 'lucide-react';
+import { ArrowDownRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocale } from '../hooks/useLocale';
 import { EASE_EDITORIAL } from '../lib/motion';
 
@@ -22,31 +22,31 @@ const HERO_SLIDES: HeroSlide[] = [
     id: 'bromo-sunrise',
     desktopSrc: '/images/hero-bromo-caldera.jpg',
     mobileSrc: '/images/hero-bromo-caldera.jpg',
-    objectPosition: 'center center',
+    objectPosition: 'center 30%',
     alt: {
-      id: 'Panorama matahari terbit di Kaldera Tengger dengan Gunung Batok, Kawah Bromo, dan Semeru di kejauhan',
-      en: 'Sunrise panorama across the Tengger Caldera showing Mount Batok, Bromo crater, and distant Semeru',
+      id: 'Cahaya keemasan menyapu Kaldera Tengger dengan Gunung Batok, Kawah Bromo mengepul, dan Semeru di kejauhan',
+      en: 'Golden light sweeping across the Tengger Caldera with Mount Batok, a smoking Bromo crater, and distant Semeru',
     },
   },
   {
     id: 'bromo-crater',
     desktopSrc: '/images/hero-bromo-crater.jpg',
     mobileSrc: '/images/hero-bromo-crater.jpg',
-    objectPosition: 'center 42%',
+    objectPosition: 'center 55%',
     alt: {
-      id: 'Bibir kawah aktif Gunung Bromo dengan kepulan asap belerang dan punggungan vulkanik',
-      en: 'Active crater rim of Mount Bromo with volcanic steam plume and sculpted ridges',
+      id: 'Panorama kaldera Bromo di bawah langit biru cerah dengan Gunung Batok dan Semeru di balik awan',
+      en: 'Wide caldera panorama under a clear blue sky, with Mount Batok and Semeru rising beyond the clouds',
     },
     extraScrim: true,
   },
   {
     id: 'sea-of-sand',
-    desktopSrc: '/images/dest-bromo.jpg',
-    mobileSrc: '/images/dest-bromo.jpg',
-    objectPosition: 'center center',
+    desktopSrc: '/images/hero-bromo-mist.jpg',
+    mobileSrc: '/images/hero-bromo-mist.jpg',
+    objectPosition: 'center 45%',
     alt: {
-      id: 'Hamparan Lautan Pasir Bromo, Pura Luhur Poten, dan lereng Gunung Batok di pagi hari',
-      en: 'Bromo Sea of Sand volcanic plain, Pura Luhur Poten, and Mount Batok slopes at dawn',
+      id: 'Lautan awan menyelimuti punggungan Kaldera Tengger saat Semeru menjulang di atas kabut pagi',
+      en: 'A sea of clouds wrapping the Tengger Caldera ridgelines as Semeru rises above the morning mist',
     },
   },
   {
@@ -64,10 +64,10 @@ const HERO_SLIDES: HeroSlide[] = [
     id: 'mount-semeru',
     desktopSrc: '/images/hero-semeru.jpg',
     mobileSrc: '/images/dest-semeru.jpg',
-    objectPosition: 'center 45%',
+    objectPosition: 'center 40%',
     alt: {
-      id: 'Kerucut megah Gunung Semeru menjulang di atas lanskap dataran tinggi Jawa Timur saat senja',
-      en: 'Majestic volcanic peak of Mount Semeru rising over the East Java highlands at dusk',
+      id: 'Puncak Gunung Semeru menjulang di balik awan dengan hutan pegunungan dan aliran sungai di kaki lereng',
+      en: 'Mount Semeru’s peak rising above the clouds, with montane forest and a mountain stream at its foot',
     },
   },
 ];
@@ -91,6 +91,18 @@ export function HeroSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const [exitingIndex, setExitingIndex] = useState<number | null>(null);
   const [loadedIndices, setLoadedIndices] = useState<number[]>([0]);
+  const intervalRef = useRef<number | null>(null);
+
+  const goToIndex = useCallback((targetIndex: number) => {
+    setActiveIndex((current) => {
+      if (targetIndex === current) return current;
+      setExitingIndex(current);
+      setLoadedIndices((prev) =>
+        prev.includes(targetIndex) ? prev : [...prev, targetIndex]
+      );
+      return targetIndex;
+    });
+  }, []);
 
   const advanceSlide = useCallback(() => {
     setActiveIndex((current) => {
@@ -102,6 +114,21 @@ export function HeroSection({
       return next;
     });
   }, []);
+
+  const restartAutoplay = useCallback(() => {
+    if (intervalRef.current !== null) window.clearInterval(intervalRef.current);
+    intervalRef.current = window.setInterval(advanceSlide, SLIDE_DURATION_MS);
+  }, [advanceSlide]);
+
+  const goToPrevious = useCallback(() => {
+    goToIndex((activeIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+    restartAutoplay();
+  }, [activeIndex, goToIndex, restartAutoplay]);
+
+  const goToNext = useCallback(() => {
+    goToIndex((activeIndex + 1) % HERO_SLIDES.length);
+    restartAutoplay();
+  }, [activeIndex, goToIndex, restartAutoplay]);
 
   // Clear exiting state after the 1.4s crossfade completes so scale resets invisibly
   useEffect(() => {
@@ -135,8 +162,10 @@ export function HeroSection({
   useEffect(() => {
     if (prefersReducedMotion) return;
 
-    const interval = window.setInterval(advanceSlide, SLIDE_DURATION_MS);
-    return () => window.clearInterval(interval);
+    intervalRef.current = window.setInterval(advanceSlide, SLIDE_DURATION_MS);
+    return () => {
+      if (intervalRef.current !== null) window.clearInterval(intervalRef.current);
+    };
   }, [prefersReducedMotion, advanceSlide]);
 
   // Subtle GSAP vertical parallax on outer media wrapper
@@ -171,7 +200,7 @@ export function HeroSection({
         id: 'Taman Nasional Bromo Tengger Semeru',
         en: 'Bromo Tengger Semeru National Park',
       })}
-      className="relative flex min-h-[92svh] flex-col justify-end overflow-hidden bg-[#0c0d0c] pt-32 pb-24 text-white sm:pb-28 lg:min-h-[94svh] lg:pb-32"
+      className="relative flex min-h-[92svh] flex-col justify-end overflow-hidden bg-[#0e1310] pt-32 pb-24 text-white sm:pb-28 lg:min-h-[94svh] lg:pb-32"
     >
       {/* Layered Cinematic Background Slideshow */}
       <div
@@ -286,7 +315,7 @@ export function HeroSection({
             <button
               type="button"
               onClick={onPlanVisit}
-              className="group inline-flex h-12.5 items-center gap-2.5 rounded-full bg-white px-6.5 text-[15px] font-semibold text-[#14342b] transition-colors duration-200 hover:bg-[#e8f1ec]"
+              className="group inline-flex h-12.5 items-center gap-2.5 rounded-full bg-white px-6.5 text-[15px] font-semibold text-[#183f34] transition-colors duration-200 hover:bg-[#e7eae1]"
             >
               <span>
                 {t({
@@ -306,32 +335,59 @@ export function HeroSection({
             </button>
           </motion.div>
 
-          {/* Minimal Segmented Progress Indicator (Automatic Only) */}
-          <div
-            aria-hidden="true"
-            className="mt-10 grid w-[176px] grid-cols-5 gap-2 sm:mt-12 sm:w-[220px]"
-          >
-            {HERO_SLIDES.map((slide, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <span
-                  key={slide.id}
-                  className="block h-[2px] overflow-hidden rounded-full bg-white/28"
-                >
-                  {isActive && (
-                    <span
-                      key={activeIndex}
-                      className="block h-full w-full origin-left rounded-full bg-white"
-                      style={{
-                        animation: prefersReducedMotion
-                          ? 'none'
-                          : `heroProgress ${SLIDE_DURATION_MS}ms linear forwards`,
-                      }}
-                    />
-                  )}
-                </span>
-              );
-            })}
+          {/* Progress Indicator + Previous / Next Controls */}
+          <div className="mt-10 flex items-center gap-4 sm:mt-12">
+            <button
+              type="button"
+              onClick={goToPrevious}
+              aria-label={t({ id: 'Slide sebelumnya', en: 'Previous slide' })}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:border-white/60 hover:bg-white/10"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            <div className="grid w-[176px] grid-cols-5 gap-2 sm:w-[220px]">
+              {HERO_SLIDES.map((slide, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => {
+                      goToIndex(index);
+                      restartAutoplay();
+                    }}
+                    aria-label={t({
+                      id: `Ke slide ${index + 1}`,
+                      en: `Go to slide ${index + 1}`,
+                    })}
+                    aria-current={isActive}
+                    className="block h-[2px] overflow-hidden rounded-full bg-white/28"
+                  >
+                    {isActive && (
+                      <span
+                        key={activeIndex}
+                        className="block h-full w-full origin-left rounded-full bg-white"
+                        style={{
+                          animation: prefersReducedMotion
+                            ? 'none'
+                            : `heroProgress ${SLIDE_DURATION_MS}ms linear forwards`,
+                        }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={goToNext}
+              aria-label={t({ id: 'Slide berikutnya', en: 'Next slide' })}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:border-white/60 hover:bg-white/10"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>

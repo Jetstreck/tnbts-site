@@ -23,7 +23,7 @@ export function AuthLayout({
   return (
     <div className="lg:grid lg:h-screen lg:grid-cols-[58%_42%]">
       {/* LEFT — full-height TNBTS photography */}
-      <div className="relative h-[42vh] min-h-[340px] overflow-hidden bg-[#0c0d0c] sm:h-[48vh] lg:h-screen">
+      <div className="relative h-[42vh] min-h-[340px] overflow-hidden bg-[#0e1310] sm:h-[48vh] lg:h-screen">
         <img
           src={imageSrc}
           alt={imageAlt}
@@ -62,29 +62,29 @@ export function AuthLayout({
       </div>
 
       {/* RIGHT — authentication form, independently scrollable */}
-      <div className="flex items-center justify-center bg-[#fafaf8] px-5 py-10 sm:px-10 sm:py-14 lg:h-screen lg:overflow-y-auto lg:px-14 lg:py-16">
+      <div className="flex items-center justify-center bg-[#f7f6f0] px-5 py-10 sm:px-10 sm:py-14 lg:h-screen lg:overflow-y-auto lg:px-14 lg:py-16">
         <div className="w-full max-w-[420px]">
           <div className="mb-8 flex items-center justify-between lg:mb-10">
             <Link
               to="/"
-              className="text-[13.5px] font-medium text-[#49524f] transition-colors hover:text-[#121b17]"
+              className="text-[13.5px] font-medium text-[#56604f] transition-colors hover:text-[#202820]"
             >
               {t({ id: '← Kembali ke beranda', en: '← Back to homepage' })}
             </Link>
             <button
               type="button"
               onClick={toggleLocale}
-              className="inline-flex h-8 items-center rounded-full border border-[#cdd4d1] px-3 text-[12.5px] font-medium text-[#29322e] transition-colors hover:border-[#14342b]"
+              className="inline-flex h-8 items-center rounded-full border border-[#d8cdb7] px-3 text-[12.5px] font-medium text-[#3a4436] transition-colors hover:border-[#183f34]"
               aria-label={t({
                 id: 'Ganti bahasa ke English',
                 en: 'Switch language to Indonesian',
               })}
             >
-              <span className={locale === 'id' ? 'font-semibold text-[#121b17]' : 'opacity-55'}>
+              <span className={locale === 'id' ? 'font-semibold text-[#202820]' : 'opacity-55'}>
                 ID
               </span>
               <span className="mx-1.5 opacity-40">/</span>
-              <span className={locale === 'en' ? 'font-semibold text-[#121b17]' : 'opacity-55'}>
+              <span className={locale === 'en' ? 'font-semibold text-[#202820]' : 'opacity-55'}>
                 EN
               </span>
             </button>
