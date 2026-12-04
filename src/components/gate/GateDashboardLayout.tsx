@@ -6,14 +6,12 @@ import {
   Gauge,
   History,
   LogOut,
-  RotateCcw,
   ScanLine,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { BrandMark } from '../BrandMark';
 import { useAuth } from '../../lib/auth';
-import { useGateDashboard } from '../../lib/gateStore';
 import { EASE_EDITORIAL, TRANSITION_FAST } from '../../lib/motion';
 
 const NAV_ITEMS = [
@@ -40,16 +38,13 @@ function RailTooltip({ label }: { label: string }) {
 }
 
 function AccountFooter({
-  onNavigate,
   variant = 'light',
   collapsed = false,
 }: {
-  onNavigate?: () => void;
   variant?: 'light' | 'dark';
   collapsed?: boolean;
 }) {
   const { user, logout } = useAuth();
-  const { resetDemoData } = useGateDashboard();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -68,18 +63,6 @@ function AccountFooter({
           {initials(user.name)}
           <RailTooltip label={`${user.name} · ${user.gateName}`} />
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            resetDemoData();
-            onNavigate?.();
-          }}
-          aria-label="Reset data demo"
-          className="group relative flex h-8 w-8 items-center justify-center rounded-md text-[#D5E5DC] transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <RotateCcw className="h-4 w-4" />
-          <RailTooltip label="Reset data demo" />
-        </button>
         <button
           type="button"
           onClick={handleLogout}
@@ -117,19 +100,6 @@ function AccountFooter({
           dark ? 'text-[#D5E5DC]' : 'text-[#49524f]'
         }`}
       >
-        <button
-          type="button"
-          onClick={() => {
-            resetDemoData();
-            onNavigate?.();
-          }}
-          className={`inline-flex items-center gap-1.5 transition-colors ${
-            dark ? 'hover:text-white' : 'hover:text-[#121b17]'
-          }`}
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset data demo
-        </button>
         <button
           type="button"
           onClick={handleLogout}
@@ -306,7 +276,7 @@ export function GateDashboardLayout({ children }: { children: ReactNode }) {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <AccountFooter onNavigate={() => setMobileMenuOpen(false)} />
+              <AccountFooter />
             </motion.div>
           </>
         )}

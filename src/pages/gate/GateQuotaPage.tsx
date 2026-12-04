@@ -1,4 +1,3 @@
-import { FlaskConical, RotateCcw } from 'lucide-react';
 import { useGateDashboard } from '../../lib/gateStore';
 
 function barColor(percentUsed: number): string {
@@ -8,36 +7,17 @@ function barColor(percentUsed: number): string {
 }
 
 export function GateQuotaPage() {
-  const { quotas, resetDemoData } = useGateDashboard();
+  const { quotas } = useGateDashboard();
 
   const totalQuota = quotas.reduce((sum, q) => sum + q.total, 0);
   const totalUsed = quotas.reduce((sum, q) => sum + q.used, 0);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-editorial text-[1.9rem] text-[#121b17]">Kuota kunjungan</h1>
-          <p className="mt-1.5 text-[15px] text-[#49524f]">
-            Kuota harian per destinasi, bertambah otomatis saat tiket valid dipindai.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={resetDemoData}
-          className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#cdd4d1] px-4 text-[13px] font-semibold text-[#29322e] transition-colors hover:border-[#14342b] hover:text-[#121b17]"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset data demo
-        </button>
-      </div>
-
-      <div className="flex items-start gap-3 rounded-lg border border-[#cdd4d1] bg-[#f2f7f4] px-4 py-3">
-        <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-[#49524f]" />
-        <p className="text-[13px] leading-[1.5] text-[#49524f]">
-          <span className="font-semibold text-[#121b17]">Data simulasi.</span> Nomor kuota ini tidak
-          berasal dari sistem reservasi sesungguhnya — angka "terpakai" dihitung dari jumlah
-          pengunjung pada tiket yang berstatus valid dan dipindai hari ini di perangkat ini.
+      <div>
+        <h1 className="font-editorial text-[1.9rem] text-[#121b17]">Kuota kunjungan</h1>
+        <p className="mt-1.5 text-[15px] text-[#49524f]">
+          Kuota harian per destinasi, bertambah otomatis saat tiket valid dipindai.
         </p>
       </div>
 

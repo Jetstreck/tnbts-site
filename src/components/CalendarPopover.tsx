@@ -4,14 +4,18 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, formatDateShort, toISODate } from '../data/tnbtsData';
 import { useLocale } from '../hooks/useLocale';
 import { EASE_EDITORIAL } from '../lib/motion';
+import { getDayQuota } from '../lib/quota';
+import type { DestinationId } from '../types/tnbts';
 
 interface CalendarPopoverProps {
+  destinationId: DestinationId;
   selectedDate: Date;
   today: Date;
   onSelectDate: (date: Date) => void;
 }
 
 export function CalendarPopover({
+  destinationId,
   selectedDate,
   today,
   onSelectDate,
@@ -162,11 +166,20 @@ export function CalendarPopover({
             <div className="grid grid-cols-7 gap-1">
               {calendarDays.map((day, idx) => {
                 if (!day) {
-                  return <div key={`empty-${idx}`} className="h-9" />;
+                  return <div key={`empty-${idx}`} className="h-11" />;
                 }
                 const iso = toISODate(day);
-                const disabled = iso < minISO || iso > maxISO;
+                const outOfRange = iso < minISO || iso > maxISO;
+                const quota = outOfRange ? null : getDayQuota(destinationId, day);
+                const disabled = outOfRange || !!quota?.closed;
                 const isSelected = iso === selectedISO;
+                const dotColor = !quota
+                  ? null
+                  : quota.closed
+                    ? 'bg-status-bad'
+                    : quota.status === 'hampir_penuh'
+                      ? 'bg-status-warn'
+                      : 'bg-status-ok';
 
                 return (
                   <button
@@ -177,7 +190,7 @@ export function CalendarPopover({
                       onSelectDate(day);
                       setOpen(false);
                     }}
-                    className={`flex h-9 w-full items-center justify-center rounded-lg text-[14px] font-medium tabular-nums transition-colors ${
+                    className={`flex h-11 w-full flex-col items-center justify-center gap-1 rounded-lg text-[14px] font-medium tabular-nums transition-colors ${
                       isSelected
                         ? 'bg-[#183f34] font-semibold text-white'
                         : disabled
@@ -185,13 +198,33 @@ export function CalendarPopover({
                           : 'text-[#202820] hover:bg-[#e7eae1] hover:text-[#183f34]'
                     }`}
                   >
-                    {day.getDate()}
+                    <span>{day.getDate()}</span>
+                    {dotColor && (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${isSelected ? 'bg-white' : dotColor}`}
+                      />
+                    )}
                   </button>
                 );
               })}
             </div>
 
-            <p className="mt-3 border-t border-[#e6e2d3] pt-2.5 text-[13px] leading-[1.45] text-[#56604f]">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#e6e2d3] pt-2.5 text-[11.5px] text-[#56604f]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-status-ok" />
+                {t({ id: 'Tersedia', en: 'Available' })}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-status-warn" />
+                {t({ id: 'Terbatas', en: 'Limited' })}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-status-bad" />
+                {t({ id: 'Penuh', en: 'Full' })}
+              </span>
+            </div>
+
+            <p className="mt-2 text-[12.5px] leading-[1.45] text-[#56604f]">
               {t({
                 id: 'Pemesanan dibuka mulai besok hingga 30 hari ke depan.',
                 en: 'Reservations open from tomorrow up to 30 days ahead.',

@@ -5,7 +5,6 @@ import { getDayQuota } from '../../lib/quota';
 import { useAdminDashboard } from '../../lib/adminStore';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { AdminStatCard } from '../../components/admin/AdminStatCard';
-import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 import type { DestinationId } from '../../types/tnbts';
 
 const DESTINATION_COLORS: Record<DestinationId, string> = {
@@ -145,11 +144,6 @@ export function AdminOverviewPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader title="Ringkasan" description={formatDateLong(today, 'id')} />
-
-      <SimulatedDataNotice>
-        Seluruh angka pada dasbor admin ini berasal dari data simulasi yang dibuat sekali di
-        perangkat ini — bukan sistem reservasi nasional yang sesungguhnya.
-      </SimulatedDataNotice>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <AdminStatCard

@@ -103,9 +103,6 @@ export function GateScanPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-[11.5px] leading-[1.4] text-[#a3aea7]">
-              Data simulasi untuk keperluan prototipe, bukan kuota resmi.
-            </p>
           </div>
         </div>
       </div>

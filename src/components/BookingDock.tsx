@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, ChevronDown, Minus, Plus } from 'lucide-react';
-import { DESTINATIONS } from '../data/tnbtsData';
+import { DESTINATIONS, formatDateLong } from '../data/tnbtsData';
 import { useLocale } from '../hooks/useLocale';
 import { EASE_EDITORIAL } from '../lib/motion';
-import type { DestinationId, VisitorNationality } from '../types/tnbts';
+import { getDayQuota, type DayQuota } from '../lib/quota';
+import type { BilingualText, DestinationId, VisitorNationality } from '../types/tnbts';
 import { CalendarPopover } from './CalendarPopover';
+
+function quotaStatusMeta(quota: DayQuota): { barClass: string; label: BilingualText } {
+  if (quota.closed || quota.status === 'penuh') {
+    return { barClass: 'bg-status-bad', label: { id: 'Penuh', en: 'Full' } };
+  }
+  if (quota.status === 'hampir_penuh') {
+    return { barClass: 'bg-status-warn', label: { id: 'Terbatas', en: 'Limited' } };
+  }
+  return { barClass: 'bg-status-ok', label: { id: 'Tersedia', en: 'Available' } };
+}
 
 export interface BookingSelection {
   destinationId: DestinationId;
@@ -27,12 +38,16 @@ export function BookingDock({
   onChange,
   onProceed,
 }: BookingDockProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [destOpen, setDestOpen] = useState(false);
   const destRef = useRef<HTMLDivElement>(null);
 
   const activeDest =
     DESTINATIONS.find((d) => d.id === selection.destinationId) ?? DESTINATIONS[0];
+
+  const quota = getDayQuota(selection.destinationId, selection.visitDate);
+  const percentUsed = quota.max > 0 ? Math.round((1 - quota.remaining / quota.max) * 100) : 0;
+  const statusMeta = quotaStatusMeta(quota);
 
   useEffect(() => {
     if (!destOpen) return;
@@ -148,6 +163,7 @@ export function BookingDock({
               {t({ id: 'Tanggal kunjungan', en: 'Visit date' })}
             </label>
             <CalendarPopover
+              destinationId={selection.destinationId}
               selectedDate={selection.visitDate}
               today={today}
               onSelectDate={(visitDate) => onChange({ ...selection, visitDate })}
@@ -232,12 +248,67 @@ export function BookingDock({
             <button
               type="button"
               onClick={onProceed}
-              className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#183f34] px-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#285849]"
+              disabled={quota.closed}
+              className="group flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#183f34] px-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-[#285849] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-[#183f34]"
             >
               <span>{t({ id: 'Lanjutkan', en: 'Continue' })}</span>
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </button>
           </div>
+        </div>
+
+        {/* 5. Daily Quota Availability */}
+        <div className="border-t border-[#e6e2d3] px-5 py-5 sm:px-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-[12.5px] font-semibold uppercase tracking-[0.04em] text-[#56604f]">
+                {t({ id: 'Ketersediaan kuota harian', en: 'Daily quota availability' })}
+              </p>
+              <p className="mt-1 text-[14.5px] font-medium text-[#202820]">
+                {t(activeDest.name)} · {formatDateLong(selection.visitDate, locale)}
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-semibold text-white ${statusMeta.barClass}`}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
+              {t(statusMeta.label)}
+            </span>
+          </div>
+
+          <div className="mt-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-[1.6rem] font-semibold tabular-nums text-[#183f34]">
+                {quota.closed ? 0 : quota.remaining}
+                <span className="ml-1.5 text-[13px] font-normal text-[#56604f]">
+                  {t({ id: `sisa dari ${quota.max} kuota`, en: `remaining of ${quota.max} quota` })}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#e6e2d3]">
+            <div
+              className={`h-full rounded-full transition-[width] duration-300 ${statusMeta.barClass}`}
+              style={{ width: `${Math.min(100, Math.max(0, percentUsed))}%` }}
+            />
+          </div>
+
+          {quota.closed && (
+            <p className="mt-3 text-[13px] text-status-bad">
+              {t({
+                id: 'Kuota tanggal ini sudah penuh. Pilih tanggal lain untuk melanjutkan.',
+                en: 'This date is fully booked. Choose another date to continue.',
+              })}
+            </p>
+          )}
+
+          <p className="mt-3 text-[12px] leading-[1.5] text-[#78827e]">
+            {t({
+              id: 'Kuota ini adalah simulasi perkiraan ketersediaan, bukan data reservasi resmi real-time.',
+              en: 'This quota is a simulated availability estimate, not official real-time reservation data.',
+            })}
+          </p>
         </div>
       </div>
     </section>

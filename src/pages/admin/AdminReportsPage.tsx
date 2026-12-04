@@ -5,7 +5,6 @@ import { downloadCsv, toCsv } from '../../lib/csv';
 import { useAdminDashboard } from '../../lib/adminStore';
 import { useGateOps } from '../../lib/gateOpsStore';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
-import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 import type { DestinationId } from '../../types/tnbts';
 
 function isoDate(d: Date): string {
@@ -119,11 +118,6 @@ export function AdminReportsPage() {
           </button>
         }
       />
-
-      <SimulatedDataNotice>
-        Denda dihitung dari catatan petugas gate yang sudah dibayar (lihat Pembayaran → Denda).
-        Ekspor PDF resmi memerlukan generator laporan di backend.
-      </SimulatedDataNotice>
 
       <div className="flex flex-wrap items-center gap-3">
         <div>

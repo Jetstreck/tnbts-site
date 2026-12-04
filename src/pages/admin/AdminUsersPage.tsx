@@ -5,7 +5,6 @@ import { useGateOps } from '../../lib/gateOpsStore';
 import { DESTINATIONS } from '../../data/tnbtsData';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { AdminStatCard } from '../../components/admin/AdminStatCard';
-import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 
 type Tab = 'pengunjung' | 'blacklist' | 'gate' | 'tamu';
 
@@ -106,10 +105,6 @@ export function AdminUsersPage() {
         </div>
       ) : tab === 'tamu' ? (
         <div className="space-y-4">
-          <SimulatedDataNotice>
-            Dicatat oleh petugas gate saat ada peserta bergabung di luar booking asal — terpisah
-            dari data booking untuk keperluan laporan dan pembukuan.
-          </SimulatedDataNotice>
           {guests.length === 0 ? (
             <p className="py-10 text-center text-[14px] text-[#78827e]">
               Belum ada peserta tambahan yang dicatat di pintu masuk.

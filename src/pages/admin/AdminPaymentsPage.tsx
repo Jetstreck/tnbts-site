@@ -5,7 +5,6 @@ import { useAdminDashboard } from '../../lib/adminStore';
 import { useGateOps } from '../../lib/gateOpsStore';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { AdminStatCard } from '../../components/admin/AdminStatCard';
-import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 import { Pagination } from '../../components/admin/Pagination';
 
 const PAGE_SIZE = 25;
@@ -62,11 +61,6 @@ export function AdminPaymentsPage() {
         title="Pembayaran"
         description="Transaksi dari integrasi H2H Bank Mandiri dan pencocokan dengan mutasi bank."
       />
-
-      <SimulatedDataNotice>
-        Daftar transaksi ini dibuat dari data simulasi booking, bukan feed pembayaran bank yang
-        sesungguhnya.
-      </SimulatedDataNotice>
 
       <div className="flex items-center gap-2 border-b border-[#e2ebe5]">
         {(['transaksi', 'denda', 'rekonsiliasi'] as const).map((t) => (
@@ -176,12 +170,6 @@ export function AdminPaymentsPage() {
         </>
       ) : tab === 'denda' ? (
         <>
-          <SimulatedDataNotice>
-            Denda dicatat oleh petugas gate saat ada pelanggaran di pintu masuk, dibayar
-            pengunjung lewat QR, lalu ditandai lunas secara manual di sini atau langsung di
-            perangkat gate.
-          </SimulatedDataNotice>
-
           <select
             value={fineStatusFilter}
             onChange={(e) => setFineStatusFilter(e.target.value as typeof fineStatusFilter)}

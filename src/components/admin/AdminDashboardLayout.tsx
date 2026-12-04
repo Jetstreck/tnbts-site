@@ -9,7 +9,6 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
-  RotateCcw,
   Tag,
   Ticket,
   Undo2,
@@ -53,16 +52,13 @@ function RailTooltip({ label }: { label: string }) {
 }
 
 function AccountFooter({
-  onNavigate,
   variant = 'light',
   collapsed = false,
 }: {
-  onNavigate?: () => void;
   variant?: 'light' | 'dark';
   collapsed?: boolean;
 }) {
   const { user, logout } = useAuth();
-  const { resetDemoData } = useAdminDashboard();
   const navigate = useNavigate();
 
   if (!user) return null;
@@ -81,18 +77,6 @@ function AccountFooter({
           {initials(user.name)}
           <RailTooltip label={`${user.name} · Balai Besar TNBTS`} />
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            resetDemoData();
-            onNavigate?.();
-          }}
-          aria-label="Reset data demo"
-          className="group relative flex h-8 w-8 items-center justify-center rounded-md text-[#D5E5DC] transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <RotateCcw className="h-4 w-4" />
-          <RailTooltip label="Reset data demo" />
-        </button>
         <button
           type="button"
           onClick={handleLogout}
@@ -130,19 +114,6 @@ function AccountFooter({
           dark ? 'text-[#D5E5DC]' : 'text-[#49524f]'
         }`}
       >
-        <button
-          type="button"
-          onClick={() => {
-            resetDemoData();
-            onNavigate?.();
-          }}
-          className={`inline-flex items-center gap-1.5 transition-colors ${
-            dark ? 'hover:text-white' : 'hover:text-[#121b17]'
-          }`}
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset demo
-        </button>
         <button
           type="button"
           onClick={handleLogout}
@@ -361,7 +332,7 @@ export function AdminDashboardLayout({ children }: { children: ReactNode }) {
                   </NavLink>
                 ))}
               </nav>
-              <AccountFooter onNavigate={() => setMobileMenuOpen(false)} />
+              <AccountFooter />
             </motion.div>
           </>
         )}

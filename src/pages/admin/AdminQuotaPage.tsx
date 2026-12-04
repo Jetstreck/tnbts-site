@@ -5,7 +5,6 @@ import { MAX_CAPACITY, getDayQuota, isHolidayRate } from '../../lib/quota';
 import { useAdminDashboard } from '../../lib/adminStore';
 import { getSiteConfig, setSiteConfig } from '../../lib/siteConfig';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
-import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 import type { DestinationId } from '../../types/tnbts';
 
 const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
@@ -213,12 +212,6 @@ export function AdminQuotaPage() {
           </div>
         }
       />
-
-      <SimulatedDataNotice>
-        Angka kuota di halaman ini diawali dari pola acak deterministik yang sama dengan kalender
-        pengunjung, lalu diskalakan ke kuota yang Anda atur — perubahan di sini belum terhubung ke
-        mesin reservasi pengunjung yang sesungguhnya.
-      </SimulatedDataNotice>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="rounded-2xl border border-[#e2ebe5] bg-white p-5">
