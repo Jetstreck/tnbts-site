@@ -1,9 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   ClipboardList,
   LayoutGrid,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   RotateCcw,
   Ticket,
   Undo2,
@@ -40,12 +42,22 @@ function initials(name: string): string {
     .join('');
 }
 
+function RailTooltip({ label }: { label: string }) {
+  return (
+    <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-white/10 bg-[#0d2d25] px-2.5 py-1.5 text-[13px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+      {label}
+    </span>
+  );
+}
+
 function AccountFooter({
   onNavigate,
   variant = 'light',
+  collapsed = false,
 }: {
   onNavigate?: () => void;
   variant?: 'light' | 'dark';
+  collapsed?: boolean;
 }) {
   const { user, logout } = useAuth();
   const { resetDemoData } = useDashboard();
@@ -54,6 +66,41 @@ function AccountFooter({
   if (!user) return null;
 
   const dark = variant === 'dark';
+
+  if (collapsed) {
+    return (
+      <div className="flex flex-col items-center gap-3 border-t border-white/14 px-2 py-4">
+        <div className="group relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#285849] text-[13px] font-semibold text-white">
+          {initials(user.name)}
+          <RailTooltip label={user.name} />
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            resetDemoData();
+            onNavigate?.();
+          }}
+          aria-label="Reset demo"
+          className="group relative flex h-8 w-8 items-center justify-center rounded-md text-[#D5E5DC] transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <RotateCcw className="h-4 w-4" />
+          <RailTooltip label="Reset demo" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            logout();
+            navigate('/');
+          }}
+          aria-label="Keluar"
+          className="group relative flex h-8 w-8 items-center justify-center rounded-md text-[#D5E5DC] transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <LogOut className="h-4 w-4" />
+          <RailTooltip label="Keluar" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className={`border-t px-4 py-4 ${dark ? 'border-white/14' : 'border-[#e2ebe5]'}`}>
@@ -108,22 +155,61 @@ function AccountFooter({
   );
 }
 
+const SIDEBAR_COLLAPSED_KEY = 'tnbts.sidebar.collapsed';
+
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  }, [collapsed]);
 
   return (
     <div className="dashboard-atmosphere min-h-screen lg:flex">
       {/* Desktop sidebar */}
-      <aside className="sidebar-glass hidden lg:flex lg:w-[264px] lg:shrink-0 lg:flex-col">
-        <div className="flex items-center gap-2.5 px-5 py-6">
+      <aside
+        className={`sidebar-glass hidden lg:flex lg:shrink-0 lg:flex-col lg:transition-[width] lg:duration-300 lg:ease-in-out ${
+          collapsed ? 'lg:w-20' : 'lg:w-[264px]'
+        }`}
+      >
+        <div
+          className={`flex items-center gap-2.5 py-6 ${collapsed ? 'justify-center px-2' : 'px-5'}`}
+        >
           <BrandMark className="h-9 w-9 shrink-0" />
-          <div className="leading-tight">
-            <p className="text-[12px] font-medium text-[#D5E5DC]">Portal Pengunjung</p>
-            <p className="text-[14.5px] font-semibold tracking-[-0.01em] text-white">
+          <div
+            className={`leading-tight overflow-hidden transition-all duration-200 ${
+              collapsed ? 'max-w-0 opacity-0' : 'max-w-[180px] opacity-100'
+            }`}
+          >
+            <p className="whitespace-nowrap text-[12px] font-medium text-[#D5E5DC]">Portal Pengunjung</p>
+            <p className="whitespace-nowrap text-[14.5px] font-semibold tracking-[-0.01em] text-white">
               Bromo Tengger Semeru
             </p>
           </div>
+        </div>
+
+        <div className={`flex ${collapsed ? 'justify-center' : 'justify-end'} px-3 pb-2`}>
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+            aria-pressed={collapsed}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#D5E5DC] transition-colors hover:bg-white/10 hover:text-white"
+          >
+            {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
+          </button>
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-2">
@@ -133,20 +219,29 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14.5px] font-medium transition-colors ${
+                `group relative flex items-center rounded-lg px-3 py-2.5 text-[14.5px] font-medium transition-colors ${
+                  collapsed ? 'justify-center' : 'gap-3'
+                } ${
                   isActive
                     ? 'border border-white/15 bg-[#285849]/70 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-sm'
-                    : 'border border-transparent text-[#D5E5DC] hover:bg-white/8 hover:text-white'
+                    : 'border border-transparent text-[#D5E5DC] hover:bg-[#285849]/35 hover:text-white'
                 }`
               }
             >
               <item.icon className="h-[18px] w-[18px] shrink-0" />
-              {item.label}
+              <span
+                className={`overflow-hidden whitespace-nowrap transition-all duration-200 ${
+                  collapsed ? 'max-w-0 opacity-0' : 'max-w-[160px] opacity-100'
+                }`}
+              >
+                {item.label}
+              </span>
+              {collapsed && <RailTooltip label={item.label} />}
             </NavLink>
           ))}
         </nav>
 
-        <AccountFooter variant="dark" />
+        <AccountFooter variant="dark" collapsed={collapsed} />
       </aside>
 
       {/* Mobile top bar */}

@@ -135,21 +135,24 @@
    forest green rather than an odd half-transparent panel. */
 .sidebar-glass {
   position: relative;
-  background-color: #153f34;
+  background-color: #0d2d25;
   background-image:
-    radial-gradient(140% 60% at 18% 0%, rgba(85, 121, 106, 0.32), transparent 62%),
-    linear-gradient(180deg, rgba(40, 88, 73, 0.3) 0%, rgba(21, 63, 52, 0) 45%, rgba(13, 45, 37, 0.35) 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+    radial-gradient(130% 55% at 18% -8%, rgba(40, 88, 73, 0.55), transparent 60%),
+    linear-gradient(165deg, #1d5445 0%, #153f34 45%, #0d2d25 100%);
+  border-right: 1px solid rgba(85, 121, 106, 0.22);
   box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.05),
-    6px 0 28px -12px rgba(13, 45, 37, 0.45);
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    6px 0 32px -12px rgba(13, 45, 37, 0.6);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .sidebar-glass {
-    background-color: rgba(21, 63, 52, 0.84);
-    -webkit-backdrop-filter: blur(22px) saturate(135%);
-    backdrop-filter: blur(22px) saturate(135%);
+    background-color: rgba(13, 45, 37, 0.9);
+    background-image:
+      radial-gradient(130% 55% at 18% -8%, rgba(40, 88, 73, 0.5), transparent 60%),
+      linear-gradient(165deg, rgba(29, 84, 69, 0.55) 0%, rgba(21, 63, 52, 0.4) 45%, rgba(13, 45, 37, 0.65) 100%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
   }
 }
 
