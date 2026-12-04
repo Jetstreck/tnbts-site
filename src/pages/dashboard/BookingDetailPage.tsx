@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import QRCode from 'react-qr-code';
 import {
   AlertTriangle,
   ArrowLeft,
+  CalendarClock,
   Download,
   IdCard,
   ScanLine,
@@ -14,6 +15,7 @@ import { DESTINATIONS, formatDateLong, formatIDR } from '../../data/tnbtsData';
 import { useLocale } from '../../hooks/useLocale';
 import { useDashboard } from '../../lib/dashboardStore';
 import { StatusBadge } from '../../components/dashboard/StatusBadge';
+import { QuotaCalendar } from '../../components/dashboard/QuotaCalendar';
 
 const ARRIVAL_TIPS = [
   { icon: IdCard, text: 'Siapkan KTP/paspor asli ketua rombongan untuk dicocokkan petugas.' },
@@ -25,9 +27,13 @@ const ARRIVAL_TIPS = [
 export function BookingDetailPage() {
   const { id } = useParams();
   const { locale } = useLocale();
-  const { bookings, refundRequests, requestRefund } = useDashboard();
+  const { bookings, refundRequests, requestRefund, rescheduleBooking } = useDashboard();
   const [refundNote, setRefundNote] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [reschedulePickerOpen, setReschedulePickerOpen] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState<Date | null>(null);
+  const [rescheduleError, setRescheduleError] = useState('');
+  const rescheduleToday = useMemo(() => new Date(), []);
 
   const booking = bookings.find((b) => b.id === id);
 
@@ -47,6 +53,21 @@ export function BookingDetailPage() {
   const daysLeft = Math.ceil((visitDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   const refund = refundRequests.find((r) => r.id === booking.refundRequestId);
   const leader = booking.participants.find((p) => p.isLeader) ?? booking.participants[0];
+  const canReschedule = booking.destinationId === 'bromo' && booking.status === 'terkonfirmasi';
+
+  const handleConfirmReschedule = () => {
+    if (!rescheduleDate) return;
+    const ok = rescheduleBooking(booking.id, rescheduleDate.toISOString());
+    if (!ok) {
+      setRescheduleError(
+        `Kuota tanggal ini tidak mencukupi untuk ${booking.participants.length} orang. Pilih tanggal lain.`
+      );
+      return;
+    }
+    setReschedulePickerOpen(false);
+    setRescheduleDate(null);
+    setRescheduleError('');
+  };
 
   return (
     <div className="space-y-8">
@@ -139,6 +160,74 @@ export function BookingDetailPage() {
                 </button>
               </div>
             </div>
+          )}
+
+          {canReschedule && (
+            <section className="rounded-2xl bg-white p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="flex items-center gap-2 font-editorial text-[1.1rem] text-[#121b17]">
+                    <CalendarClock className="h-4 w-4 text-[#78827e]" />
+                    Jadwal ulang kunjungan
+                  </h2>
+                  <p className="mt-1 text-[13px] text-[#78827e]">
+                    Pindahkan tanggal kunjungan Bromo sesuai sisa kuota — tanpa biaya tambahan atau
+                    pengembalian dana.
+                  </p>
+                </div>
+                {!reschedulePickerOpen && (
+                  <button
+                    type="button"
+                    onClick={() => setReschedulePickerOpen(true)}
+                    className="h-10 shrink-0 rounded-full border border-[#cdd4d1] px-4 text-[13.5px] font-semibold text-[#121b17] transition-colors hover:bg-[#f6f7f6]"
+                  >
+                    Jadwal ulang
+                  </button>
+                )}
+              </div>
+
+              {reschedulePickerOpen && (
+                <div className="mt-4">
+                  <QuotaCalendar
+                    destinationId="bromo"
+                    today={rescheduleToday}
+                    selectedDate={rescheduleDate}
+                    onSelect={(d) => {
+                      setRescheduleDate(d);
+                      setRescheduleError('');
+                    }}
+                  />
+                  {rescheduleError && <p className="mt-3 text-[13px] text-status-bad">{rescheduleError}</p>}
+                  <div className="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={handleConfirmReschedule}
+                      disabled={!rescheduleDate}
+                      className="h-10 rounded-full bg-[#14342b] px-5 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1d4a3c] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Konfirmasi tanggal baru
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReschedulePickerOpen(false);
+                        setRescheduleDate(null);
+                        setRescheduleError('');
+                      }}
+                      className="h-10 rounded-full border border-[#cdd4d1] px-5 text-[13.5px] font-semibold text-[#49524f] transition-colors hover:bg-[#f6f7f6]"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {booking.rescheduledFrom && !reschedulePickerOpen && (
+                <p className="mt-3 text-[12.5px] text-[#78827e]">
+                  Dijadwalkan ulang dari {formatDateLong(new Date(booking.rescheduledFrom), locale)}.
+                </p>
+              )}
+            </section>
           )}
 
           {booking.status === 'terkonfirmasi' && (

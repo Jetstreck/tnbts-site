@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { DESTINATIONS } from '../../data/tnbtsData';
 import { MAX_CAPACITY, getDayQuota, isHolidayRate } from '../../lib/quota';
 import { useAdminDashboard } from '../../lib/adminStore';
+import { getSiteConfig, setSiteConfig } from '../../lib/siteConfig';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 import type { DestinationId } from '../../types/tnbts';
@@ -117,6 +118,17 @@ export function AdminQuotaPage() {
   useEffect(() => {
     setCloseReason('');
   }, [destinationId, selectedISO]);
+
+  const [hikeLimitDraft, setHikeLimitDraft] = useState(() => String(getSiteConfig().semeruHikeLimit.max));
+
+  const handleSaveHikeLimit = () => {
+    const value = Number(hikeLimitDraft);
+    if (!Number.isInteger(value) || value < 0) {
+      window.alert('Masukkan jumlah pendakian maksimum yang valid.');
+      return;
+    }
+    setSiteConfig({ semeruHikeLimit: { max: value, perYear: true } });
+  };
 
   const [rulesActive, setRulesActive] = useState(rules.active);
   const [baseQuotaDraft, setBaseQuotaDraft] = useState(String(rules.baseQuota));
@@ -473,6 +485,35 @@ export function AdminQuotaPage() {
           Simpan aturan
         </button>
       </div>
+
+      {destinationId === 'semeru' && (
+        <div className="rounded-2xl border border-[#e2ebe5] bg-white p-5">
+          <p className="text-[14.5px] font-semibold text-[#121b17]">Batas frekuensi pendakian</p>
+          <p className="mt-1 text-[12.5px] text-[#78827e]">
+            Maksimal berapa kali satu akun pengunjung boleh memesan pendakian Semeru per tahun
+            kalender. Diterapkan saat pengunjung memilih Semeru di alur pemesanan.
+          </p>
+          <div className="mt-3 flex items-end gap-2">
+            <div>
+              <label className="text-[12.5px] font-medium text-[#121b17]">Maks. pendakian / tahun</label>
+              <input
+                type="number"
+                min={0}
+                value={hikeLimitDraft}
+                onChange={(e) => setHikeLimitDraft(e.target.value)}
+                className="mt-1.5 h-10 w-40 rounded-lg border border-[#cdd4d1] px-3 text-[13.5px] focus:border-[#14342b] focus:outline-none focus:ring-2 focus:ring-[#14342b]/12"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={handleSaveHikeLimit}
+              className="h-10 rounded-lg border border-[#cdd4d1] px-4 text-[13px] font-semibold text-[#29322e] transition-colors hover:border-[#14342b]"
+            >
+              Simpan
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

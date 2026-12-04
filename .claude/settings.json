@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ' *)",
+      "Bash(node reschedule_check.js)",
+      "Bash(node final_smoke_check.js)",
+      "Bash(chromium-cli --help)",
+      "Bash(npx --no-install playwright install --dry-run chromium)",
+      "Read(//c/Users/Stark/AppData/Local/ms-playwright/**)",
+      "Bash(npx -y -p playwright node \"C:\\\\Users\\\\Stark\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\f--PROJECT-2027-tnbts-site\\\\3f6b4374-c524-421f-9f0f-5e5906e13557\\\\scratchpad\\\\verify.js\")",
+      "Bash(find \"/c/Users/Stark/AppData/Local/npm-cache/_npx\" -maxdepth 3 -iname \"playwright\" -type d 2>/dev/null | head -5)",
+      "Read(//c/Users/Stark/AppData/Local/npm-cache/_npx/**)"
+    ]
+  }
+}

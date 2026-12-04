@@ -1,13 +1,23 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useAdminDashboard } from '../../lib/adminStore';
+import { useGateOps } from '../../lib/gateOpsStore';
+import { DESTINATIONS } from '../../data/tnbtsData';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { AdminStatCard } from '../../components/admin/AdminStatCard';
+import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 
-type Tab = 'pengunjung' | 'blacklist' | 'gate';
+type Tab = 'pengunjung' | 'blacklist' | 'gate' | 'tamu';
+
+function maskIdentity(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.length <= 4) return trimmed;
+  return `${trimmed.slice(0, 4)} •••• •••• ${trimmed.slice(-4)}`;
+}
 
 export function AdminUsersPage() {
   const { state, toggleBlacklist } = useAdminDashboard();
+  const { guests } = useGateOps();
   const [tab, setTab] = useState<Tab>('pengunjung');
   const [query, setQuery] = useState('');
 
@@ -50,6 +60,7 @@ export function AdminUsersPage() {
           ['pengunjung', 'Pengunjung'],
           ['blacklist', 'Riwayat blacklist'],
           ['gate', 'Operator gate'],
+          ['tamu', 'Tamu di tempat'],
         ] as [Tab, string][]).map(([key, label]) => (
           <button
             key={key}
@@ -92,6 +103,60 @@ export function AdminUsersPage() {
               ))}
             </tbody>
           </table>
+        </div>
+      ) : tab === 'tamu' ? (
+        <div className="space-y-4">
+          <SimulatedDataNotice>
+            Dicatat oleh petugas gate saat ada peserta bergabung di luar booking asal — terpisah
+            dari data booking untuk keperluan laporan dan pembukuan.
+          </SimulatedDataNotice>
+          {guests.length === 0 ? (
+            <p className="py-10 text-center text-[14px] text-[#78827e]">
+              Belum ada peserta tambahan yang dicatat di pintu masuk.
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-[#e2ebe5] bg-white">
+              <table className="w-full min-w-170 text-left text-[13.5px]">
+                <thead>
+                  <tr className="border-b border-[#e2ebe5] text-[12.5px] text-[#78827e]">
+                    <th className="px-4 py-3 font-medium">Nama</th>
+                    <th className="px-4 py-3 font-medium">Identitas</th>
+                    <th className="px-4 py-3 font-medium">Telepon</th>
+                    <th className="px-4 py-3 font-medium">Tiket terkait</th>
+                    <th className="px-4 py-3 font-medium">Pintu masuk</th>
+                    <th className="px-4 py-3 font-medium">Ditambahkan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e2ebe5]">
+                  {guests.map((g) => (
+                    <tr key={g.id}>
+                      <td className="px-4 py-3 font-medium text-[#121b17]">{g.name}</td>
+                      <td className="px-4 py-3 font-mono text-[#49524f]">{maskIdentity(g.identityNumber)}</td>
+                      <td className="px-4 py-3 text-[#49524f]">{g.phone || '—'}</td>
+                      <td className="px-4 py-3 font-mono text-[#49524f]">{g.ticketNumber}</td>
+                      <td className="px-4 py-3 text-[#49524f]">
+                        {g.gateName}
+                        {g.destinationId && (
+                          <span className="ml-1.5 text-[12px] text-[#a3aea7]">
+                            · {DESTINATIONS.find((d) => d.id === g.destinationId)?.shortName.id}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap text-[#78827e]">
+                        {new Intl.DateTimeFormat('id-ID', {
+                          day: 'numeric',
+                          month: 'short',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        }).format(new Date(g.addedAt))}{' '}
+                        · @{g.addedBy}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : (
         <>

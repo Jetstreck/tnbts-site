@@ -34,11 +34,11 @@ export class AuthError extends Error {
 const ACCOUNTS_KEY = 'tnbts.auth.accounts';
 const SESSION_KEY = 'tnbts.auth.session';
 
-// Temporary development-only accounts for staff roles, seeded into local
-// storage alongside visitor accounts so the single /login form can resolve
-// any of them by username. Clearly not production credentials — swap this
-// whole module for real backend authentication later.
-const SEED_STAFF_ACCOUNTS: StoredAccount[] = [
+// Temporary development-only demo accounts, seeded into local storage so the
+// single /login form can resolve any of them by username or email. Clearly
+// not production credentials — swap this whole module for real backend
+// authentication later.
+const SEED_ACCOUNTS: StoredAccount[] = [
   {
     name: 'Petugas Gate',
     role: 'gate',
@@ -53,6 +53,12 @@ const SEED_STAFF_ACCOUNTS: StoredAccount[] = [
     username: 'admin',
     password: 'admin12345',
   },
+  {
+    name: 'Pengunjung Demo',
+    role: 'pengunjung',
+    email: 'user@mail.com',
+    password: 'users12345',
+  },
 ];
 
 // Local-only stand-in until a real backend exists; accounts and sessions
@@ -66,8 +72,13 @@ function readAccounts(): StoredAccount[] {
     accounts = [];
   }
 
-  const missingSeeds = SEED_STAFF_ACCOUNTS.filter(
-    (seed) => !accounts.some((a) => a.username === seed.username)
+  const missingSeeds = SEED_ACCOUNTS.filter(
+    (seed) =>
+      !accounts.some(
+        (a) =>
+          (seed.username && a.username === seed.username) ||
+          (seed.email && a.email === seed.email)
+      )
   );
   if (missingSeeds.length > 0) {
     accounts = [...accounts, ...missingSeeds];

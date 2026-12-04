@@ -3,6 +3,7 @@ import { Download } from 'lucide-react';
 import { DESTINATIONS, formatIDR } from '../../data/tnbtsData';
 import { downloadCsv, toCsv } from '../../lib/csv';
 import { useAdminDashboard } from '../../lib/adminStore';
+import { useGateOps } from '../../lib/gateOpsStore';
 import { AdminPageHeader } from '../../components/admin/AdminPageHeader';
 import { SimulatedDataNotice } from '../../components/admin/SimulatedDataNotice';
 import type { DestinationId } from '../../types/tnbts';
@@ -13,6 +14,7 @@ function isoDate(d: Date): string {
 
 export function AdminReportsPage() {
   const { state } = useAdminDashboard();
+  const { fines } = useGateOps();
   const today = useMemo(() => new Date(), []);
   const [from, setFrom] = useState(() => isoDate(new Date(today.getFullYear(), today.getMonth() - 1, today.getDate())));
   const [to, setTo] = useState(() => isoDate(today));
@@ -39,7 +41,9 @@ export function AdminReportsPage() {
       const refund = state.refunds
         .filter((r) => r.status === 'selesai' && bookings.some((b) => b.id === r.bookingId))
         .reduce((sum, r) => sum + r.amount, 0);
-      const denda = 0;
+      const denda = fines
+        .filter((f) => f.status === 'lunas' && f.destinationId === destinationId && inRange(f.issuedAt))
+        .reduce((sum, f) => sum + f.amount, 0);
       return {
         destinationId,
         label: DESTINATIONS.find((d) => d.id === destinationId)!.name.id,
@@ -53,7 +57,7 @@ export function AdminReportsPage() {
         bersih: penerimaan - refund + denda,
       };
     });
-  }, [state.bookings, state.refunds, from, to, site]);
+  }, [state.bookings, state.refunds, fines, from, to, site]);
 
   const totals = useMemo(
     () =>
@@ -117,8 +121,8 @@ export function AdminReportsPage() {
       />
 
       <SimulatedDataNotice>
-        Denda belum disimulasikan pada prototipe ini sehingga selalu tampil Rp 0. Ekspor PDF resmi
-        memerlukan generator laporan di backend.
+        Denda dihitung dari catatan petugas gate yang sudah dibayar (lihat Pembayaran → Denda).
+        Ekspor PDF resmi memerlukan generator laporan di backend.
       </SimulatedDataNotice>
 
       <div className="flex flex-wrap items-center gap-3">

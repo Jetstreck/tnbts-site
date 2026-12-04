@@ -35,6 +35,7 @@ import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
 import { RefundPage } from './pages/dashboard/RefundPage';
 import { ProfilePage } from './pages/dashboard/ProfilePage';
 import { GateDashboardProvider } from './lib/gateStore';
+import { GateOpsProvider } from './lib/gateOpsStore';
 import { GateDashboardLayout } from './components/gate/GateDashboardLayout';
 import { RequireGate } from './components/gate/RequireGate';
 import { GateScanPage } from './pages/gate/GateScanPage';
@@ -88,9 +89,11 @@ function DashboardRoute({ children }: { children: ReactNode }) {
 function GateRoute({ children }: { children: ReactNode }) {
   return (
     <RequireGate>
-      <GateDashboardProvider>
-        <GateDashboardLayout>{children}</GateDashboardLayout>
-      </GateDashboardProvider>
+      <GateOpsProvider>
+        <GateDashboardProvider>
+          <GateDashboardLayout>{children}</GateDashboardLayout>
+        </GateDashboardProvider>
+      </GateOpsProvider>
     </RequireGate>
   );
 }
@@ -98,9 +101,11 @@ function GateRoute({ children }: { children: ReactNode }) {
 function AdminRoute({ children }: { children: ReactNode }) {
   return (
     <RequireAdmin>
-      <AdminDashboardProvider>
-        <AdminDashboardLayout>{children}</AdminDashboardLayout>
-      </AdminDashboardProvider>
+      <GateOpsProvider>
+        <AdminDashboardProvider>
+          <AdminDashboardLayout>{children}</AdminDashboardLayout>
+        </AdminDashboardProvider>
+      </GateOpsProvider>
     </RequireAdmin>
   );
 }

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Plane, Plus, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Plane, Plus, Trash2 } from 'lucide-react';
 import { DESTINATIONS, formatDateLong, formatIDR } from '../../data/tnbtsData';
 import { useLocale } from '../../hooks/useLocale';
 import { useDashboard } from '../../lib/dashboardStore';
 import { peekPendingBooking, clearPendingBooking } from '../../lib/bookingIntent';
 import { buildPricingLines, DAY_LIMIT } from '../../lib/quota';
+import { getSiteConfig } from '../../lib/siteConfig';
 import { CountStepper } from '../../components/dashboard/CountStepper';
 import { QuotaCalendar } from '../../components/dashboard/QuotaCalendar';
 import type { AddOns, Participant, VehicleSelection } from '../../types/dashboard';
@@ -28,7 +29,7 @@ function makeParticipant(isLeader: boolean): Participant {
 
 export function BookingWizardPage() {
   const { locale } = useLocale();
-  const { profile, createBooking } = useDashboard();
+  const { profile, bookings, createBooking } = useDashboard();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
@@ -41,6 +42,7 @@ export function BookingWizardPage() {
   const [addOns, setAddOns] = useState<AddOns>({ droneUnits: 0, preweddingDays: 0 });
   const [requirementsChecked, setRequirementsChecked] = useState<boolean[]>([]);
   const [paymentMethod, setPaymentMethod] = useState('QRIS Mandiri');
+  const [vehicleExpanded, setVehicleExpanded] = useState(false);
 
   const today = useMemo(() => new Date(), []);
 
@@ -119,7 +121,16 @@ export function BookingWizardPage() {
     setParticipants((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   };
 
-  const step1Valid = destinationId !== null && visitDate !== null && entryGate !== '';
+  const semeruHikeLimit = getSiteConfig().semeruHikeLimit;
+  const semeruHikeCountThisYear = bookings.filter(
+    (b) =>
+      b.destinationId === 'semeru' &&
+      b.status !== 'dibatalkan' &&
+      new Date(b.visitDate).getFullYear() === today.getFullYear()
+  ).length;
+  const semeruHikeLimitReached = destinationId === 'semeru' && semeruHikeCountThisYear >= semeruHikeLimit.max;
+
+  const step1Valid = destinationId !== null && visitDate !== null && entryGate !== '' && !semeruHikeLimitReached;
   const step2Valid = participants.every((p) => p.name.trim() && p.nik.trim() && p.birthDate && p.phone.trim());
   const step3Valid = requirementsChecked.length > 0 && requirementsChecked.every(Boolean);
 
@@ -220,6 +231,12 @@ export function BookingWizardPage() {
                     );
                   })}
                 </div>
+                {semeruHikeLimitReached && (
+                  <p className="mt-3 text-[13px] text-status-bad">
+                    Anda sudah mencapai batas {semeruHikeLimit.max}× pendakian Semeru tahun ini.
+                    Pilih destinasi lain, atau hubungi Balai Besar untuk kondisi khusus.
+                  </p>
+                )}
               </section>
 
               <section className="rounded-2xl bg-white p-5 sm:p-6">
@@ -377,26 +394,40 @@ export function BookingWizardPage() {
                 <p className="mt-1 text-[13px] text-[#78827e]">
                   Wajib didaftarkan sesuai SOP. Kosongkan bila memakai shuttle resmi atau jalan kaki.
                 </p>
-                <div className="mt-4 divide-y divide-[#e2ebe5] rounded-xl bg-white px-4">
-                  <div className="flex items-center justify-between gap-4 py-4">
-                    <div>
-                      <p className="text-[14px] font-medium text-[#121b17]">Jeep / roda 4</p>
-                      <p className="text-[12.5px] text-[#78827e]">Rp 20.000 per unit</p>
+                {vehicleExpanded ? (
+                  <div className="mt-4 divide-y divide-[#e2ebe5] rounded-xl bg-white px-4">
+                    <div className="flex items-center justify-between gap-4 py-4">
+                      <div>
+                        <p className="text-[14px] font-medium text-[#121b17]">Jeep / roda 4</p>
+                        <p className="text-[12.5px] text-[#78827e]">Rp 20.000 per unit</p>
+                      </div>
+                      <CountStepper value={vehicle.jeep} onChange={(v) => setVehicle((s) => ({ ...s, jeep: v }))} max={5} />
                     </div>
-                    <CountStepper value={vehicle.jeep} onChange={(v) => setVehicle((s) => ({ ...s, jeep: v }))} max={5} />
-                  </div>
-                  <div className="flex items-center justify-between gap-4 py-4">
-                    <div>
-                      <p className="text-[14px] font-medium text-[#121b17]">Sepeda motor</p>
-                      <p className="text-[12.5px] text-[#78827e]">Rp 5.000 per unit</p>
+                    <div className="flex items-center justify-between gap-4 py-4">
+                      <div>
+                        <p className="text-[14px] font-medium text-[#121b17]">Sepeda motor</p>
+                        <p className="text-[12.5px] text-[#78827e]">Rp 5.000 per unit</p>
+                      </div>
+                      <CountStepper
+                        value={vehicle.motorcycle}
+                        onChange={(v) => setVehicle((s) => ({ ...s, motorcycle: v }))}
+                        max={5}
+                      />
                     </div>
-                    <CountStepper
-                      value={vehicle.motorcycle}
-                      onChange={(v) => setVehicle((s) => ({ ...s, motorcycle: v }))}
-                      max={5}
-                    />
                   </div>
-                </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setVehicleExpanded(true)}
+                    className="mt-4 flex w-full items-center justify-between rounded-xl bg-white px-4 py-3.5 text-left text-[14px] font-medium text-[#121b17] transition-colors hover:bg-[#f6f7f6]"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Plus className="h-3.5 w-3.5" />
+                      Tambah kendaraan (opsional)
+                    </span>
+                    <ChevronDown className="h-4 w-4 text-[#78827e]" />
+                  </button>
+                )}
               </section>
             </>
           )}

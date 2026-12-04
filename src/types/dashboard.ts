@@ -52,6 +52,8 @@ export interface Booking {
   paidAt?: string;
   cancelReason?: string;
   refundRequestId?: string;
+  /** Previous visit date, set when the visitor reschedules (Bromo only, subject to quota). */
+  rescheduledFrom?: string;
 }
 
 export type RefundStatus = 'diajukan' | 'diproses' | 'selesai';

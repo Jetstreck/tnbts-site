@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useAuth } from './auth';
+import { getDayQuota } from './quota';
 import type {
   AddOns,
   Booking,
@@ -95,6 +96,7 @@ interface DashboardContextValue {
   confirmWhatsappCode: (code: string) => boolean;
   createBooking: (input: CreateBookingInput) => Booking;
   requestRefund: (bookingId: string, reason: string) => RefundRequest | null;
+  rescheduleBooking: (bookingId: string, newDate: string) => boolean;
   resetDemoData: () => void;
 }
 
@@ -302,6 +304,28 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     [state, persist]
   );
 
+  const rescheduleBooking = useCallback(
+    (bookingId: string, newDate: string): boolean => {
+      const booking = state.bookings.find((b) => b.id === bookingId);
+      if (!booking || booking.destinationId !== 'bromo' || booking.status !== 'terkonfirmasi') {
+        return false;
+      }
+      const dayQuota = getDayQuota('bromo', new Date(newDate));
+      if (dayQuota.closed || dayQuota.remaining < booking.participants.length) return false;
+
+      persist({
+        ...state,
+        bookings: state.bookings.map((b) =>
+          b.id === bookingId
+            ? { ...b, visitDate: newDate, rescheduledFrom: b.rescheduledFrom ?? b.visitDate }
+            : b
+        ),
+      });
+      return true;
+    },
+    [state, persist]
+  );
+
   const resetDemoData = useCallback(() => {
     if (!user) return;
     persist(demoState(user.name, user.email ?? ''));
@@ -318,6 +342,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         confirmWhatsappCode,
         createBooking,
         requestRefund,
+        rescheduleBooking,
         resetDemoData,
       }}
     >
