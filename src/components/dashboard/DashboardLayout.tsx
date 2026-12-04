@@ -16,7 +16,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { BrandMark } from '../BrandMark';
 import { useAuth } from '../../lib/auth';
 import { useDashboard } from '../../lib/dashboardStore';
-import { EASE_EDITORIAL } from '../../lib/motion';
+import { EASE_EDITORIAL, TRANSITION_FAST } from '../../lib/motion';
 
 const NAV_ITEMS = [
   { to: '/pengunjung', label: 'Beranda', icon: LayoutGrid, end: true },
@@ -330,24 +330,41 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-[1040px]">{children}</div>
       </main>
 
-      {/* Mobile bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[#e2ebe5] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        {MOBILE_NAV_ITEMS.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            className={({ isActive }) =>
-              `flex flex-1 flex-col items-center gap-1 py-2.5 text-[12px] font-medium transition-colors ${
-                isActive ? 'text-[#14342b]' : 'text-[#78827e]'
-              }`
-            }
-          >
-            <item.icon className="h-5 w-5" />
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
+      {/* Mobile floating glass capsule navigation */}
+      <div
+        className="pointer-events-none fixed inset-x-0 z-20 flex justify-center px-6 lg:hidden"
+        style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+      >
+        <nav className="mobile-nav-glass pointer-events-auto inline-flex items-center gap-1 rounded-full p-1.5">
+          {MOBILE_NAV_ITEMS.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className="relative flex h-12 w-12 items-center justify-center">
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-nav-active"
+                      transition={TRANSITION_FAST}
+                      className="absolute inset-0 rounded-full border border-white/15 bg-[#285849]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]"
+                    />
+                  )}
+                  <motion.span
+                    whileTap={{ scale: 0.88 }}
+                    transition={TRANSITION_FAST}
+                    className="relative z-10 flex h-full w-full items-center justify-center rounded-full"
+                  >
+                    <item.icon
+                      className={`h-5 w-5 transition-colors duration-200 ${
+                        isActive ? 'text-white' : 'text-[#D5E5DC]'
+                      }`}
+                    />
+                  </motion.span>
+                  <span className="sr-only">{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
     </div>
   );
 }

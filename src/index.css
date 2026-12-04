@@ -156,6 +156,33 @@
   }
 }
 
+/* User dashboard (mobile): floating forest-green glass capsule navigation.
+   Slightly more opaque than the sidebar since it floats over scrolling page
+   content of varying brightness and needs to stay legible either way. */
+.mobile-nav-glass {
+  position: relative;
+  background-color: #0d2d25;
+  background-image:
+    radial-gradient(160% 160% at 24% -40%, rgba(40, 88, 73, 0.55), transparent 65%),
+    linear-gradient(165deg, #1d5445 0%, #153f34 45%, #0d2d25 100%);
+  border: 1px solid rgba(85, 121, 106, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 32px -12px rgba(10, 30, 24, 0.55),
+    0 4px 14px -6px rgba(10, 30, 24, 0.4);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .mobile-nav-glass {
+    background-color: rgba(13, 45, 37, 0.82);
+    background-image:
+      radial-gradient(160% 160% at 24% -40%, rgba(40, 88, 73, 0.5), transparent 65%),
+      linear-gradient(165deg, rgba(29, 84, 69, 0.5) 0%, rgba(21, 63, 52, 0.38) 45%, rgba(13, 45, 37, 0.62) 100%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    backdrop-filter: blur(26px) saturate(150%);
+  }
+}
+
 /* User dashboard: soft emerald atmosphere behind the main content column. */
 .dashboard-atmosphere {
   background-color: #f3f6f0;
