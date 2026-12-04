@@ -1,18 +1,18 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { AuthField } from '../components/auth/AuthField';
 import { AuthLayout } from '../components/auth/AuthLayout';
 import { AuthPasswordField } from '../components/auth/AuthPasswordField';
 import { AuthSubmitButton } from '../components/auth/AuthSubmitButton';
 import { BookingContextBanner } from '../components/auth/BookingContextBanner';
-import { peekPendingBooking, resolvePostAuthPath } from '../lib/bookingIntent';
+import { peekPendingBooking } from '../lib/bookingIntent';
 import { AuthError, useAuth } from '../lib/auth';
-import { isValidEmail } from '../lib/authValidation';
+import { resolveRedirectForRole } from '../lib/roleRedirect';
 import { useLocale } from '../hooks/useLocale';
 
 interface FormErrors {
-  email?: string;
+  identity?: string;
   password?: string;
   form?: string;
 }
@@ -24,7 +24,7 @@ export function LoginPage() {
   const location = useLocation();
   const pendingBooking = useMemo(() => peekPendingBooking(), []);
 
-  const [email, setEmail] = useState('');
+  const [identity, setIdentity] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -33,10 +33,11 @@ export function LoginPage() {
     e.preventDefault();
 
     const nextErrors: FormErrors = {};
-    if (!email.trim()) {
-      nextErrors.email = t({ id: 'Alamat email wajib diisi.', en: 'Email address is required.' });
-    } else if (!isValidEmail(email)) {
-      nextErrors.email = t({ id: 'Format email tidak valid.', en: 'Enter a valid email address.' });
+    if (!identity.trim()) {
+      nextErrors.identity = t({
+        id: 'Username atau email wajib diisi.',
+        en: 'Username or email is required.',
+      });
     }
     if (!password) {
       nextErrors.password = t({ id: 'Kata sandi wajib diisi.', en: 'Password is required.' });
@@ -49,15 +50,15 @@ export function LoginPage() {
 
     try {
       setErrors({});
-      await login({ email, password, remember });
+      const user = await login({ identity, password, remember });
       const from = (location.state as { from?: string } | null)?.from;
-      navigate(resolvePostAuthPath(from));
+      navigate(resolveRedirectForRole(user.role, from));
     } catch (err) {
       if (err instanceof AuthError && err.code === 'INVALID_CREDENTIALS') {
         setErrors({
           form: t({
-            id: 'Email atau kata sandi salah. Periksa kembali data Anda.',
-            en: 'Incorrect email or password. Please check your details.',
+            id: 'Username/email atau kata sandi salah. Periksa kembali data Anda.',
+            en: 'Incorrect username/email or password. Please check your details.',
           }),
         });
       } else {
@@ -121,15 +122,15 @@ export function LoginPage() {
         )}
 
         <AuthField
-          id="login-email"
-          label={t({ id: 'Alamat email', en: 'Email address' })}
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={errors.email}
-          placeholder="nama@email.com"
-          autoComplete="email"
-          icon={<Mail className="h-4 w-4" />}
+          id="login-identity"
+          label={t({ id: 'Username / Email', en: 'Username / Email' })}
+          type="text"
+          value={identity}
+          onChange={(e) => setIdentity(e.target.value)}
+          error={errors.identity}
+          placeholder={t({ id: 'nama@email.com atau username', en: 'nama@email.com or username' })}
+          autoComplete="username"
+          icon={<UserRound className="h-4 w-4" />}
         />
 
         <AuthPasswordField

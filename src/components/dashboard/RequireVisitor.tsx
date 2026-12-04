@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../lib/auth';
+import { defaultPathForRole } from '../../lib/roleRedirect';
 
 export function RequireVisitor({ children }: { children: ReactNode }) {
   const { user } = useAuth();
@@ -11,7 +12,7 @@ export function RequireVisitor({ children }: { children: ReactNode }) {
   }
 
   if (user.role !== 'pengunjung') {
-    return <Navigate to="/" replace />;
+    return <Navigate to={defaultPathForRole(user.role)} replace />;
   }
 
   return <>{children}</>;

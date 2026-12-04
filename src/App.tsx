@@ -32,6 +32,14 @@ import { BookingListPage } from './pages/dashboard/BookingListPage';
 import { BookingDetailPage } from './pages/dashboard/BookingDetailPage';
 import { RefundPage } from './pages/dashboard/RefundPage';
 import { ProfilePage } from './pages/dashboard/ProfilePage';
+import { GateDashboardProvider } from './lib/gateStore';
+import { GateDashboardLayout } from './components/gate/GateDashboardLayout';
+import { RequireGate } from './components/gate/RequireGate';
+import { GateScanPage } from './pages/gate/GateScanPage';
+import { GateHistoryPage } from './pages/gate/GateHistoryPage';
+import { GateQuotaPage } from './pages/gate/GateQuotaPage';
+import { RequireAdmin } from './components/admin/RequireAdmin';
+import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
 import type { ReactNode } from 'react';
 import type { DestinationId } from './types/tnbts';
 
@@ -42,6 +50,16 @@ function DashboardRoute({ children }: { children: ReactNode }) {
         <DashboardLayout>{children}</DashboardLayout>
       </DashboardProvider>
     </RequireVisitor>
+  );
+}
+
+function GateRoute({ children }: { children: ReactNode }) {
+  return (
+    <RequireGate>
+      <GateDashboardProvider>
+        <GateDashboardLayout>{children}</GateDashboardLayout>
+      </GateDashboardProvider>
+    </RequireGate>
   );
 }
 
@@ -185,6 +203,38 @@ export function App() {
             <Route path="/" element={<HomePageContent />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route
+              path="/gate"
+              element={
+                <GateRoute>
+                  <GateScanPage />
+                </GateRoute>
+              }
+            />
+            <Route
+              path="/gate/riwayat"
+              element={
+                <GateRoute>
+                  <GateHistoryPage />
+                </GateRoute>
+              }
+            />
+            <Route
+              path="/gate/kuota"
+              element={
+                <GateRoute>
+                  <GateQuotaPage />
+                </GateRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <RequireAdmin>
+                  <AdminOverviewPage />
+                </RequireAdmin>
+              }
+            />
             <Route
               path="/pengunjung"
               element={

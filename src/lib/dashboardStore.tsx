@@ -216,17 +216,17 @@ const DashboardContext = createContext<DashboardContextValue | null>(null);
 export function DashboardProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [state, setState] = useState<DashboardState>(() =>
-    user ? readState(user.email, user.name) : { profile: emptyProfile('', ''), bookings: [], refundRequests: [] }
+    user ? readState(user.email ?? '', user.name) : { profile: emptyProfile('', ''), bookings: [], refundRequests: [] }
   );
 
   useEffect(() => {
-    if (user) setState(readState(user.email, user.name));
+    if (user) setState(readState(user.email ?? '', user.name));
   }, [user]);
 
   const persist = useCallback(
     (next: DashboardState) => {
       setState(next);
-      if (user) writeState(user.email, next);
+      if (user) writeState(user.email ?? '', next);
     },
     [user]
   );
@@ -304,7 +304,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   const resetDemoData = useCallback(() => {
     if (!user) return;
-    persist(demoState(user.name, user.email));
+    persist(demoState(user.name, user.email ?? ''));
   }, [user, persist]);
 
   return (

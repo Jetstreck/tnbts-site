@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "gsap": "^3.12.7",
+    "html5-qrcode": "^2.3.8",
     "lenis": "^1.2.3",
     "lucide-react": "^0.483.0",
     "motion": "^12.5.0",

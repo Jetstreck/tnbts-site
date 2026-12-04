@@ -4,13 +4,18 @@ export type AccountRole = 'pengunjung' | 'gate' | 'admin';
 
 export interface AuthUser {
   name: string;
-  email: string;
   role: AccountRole;
+  /** Visitor accounts identify by email. */
+  email?: string;
+  /** Gate/admin staff accounts identify by username instead of email. */
+  username?: string;
+  /** Gate-only assignment metadata, used for display and future per-staff scan attribution. */
+  gateName?: string;
+  destinationLabel?: string;
 }
 
 interface StoredAccount extends AuthUser {
   password: string;
-  role: AccountRole;
 }
 
 export type AuthErrorCode =
@@ -26,34 +31,49 @@ export class AuthError extends Error {
   }
 }
 
-interface AuthContextValue {
-  user: AuthUser | null;
-  status: 'idle' | 'loading';
-  login: (input: {
-    email: string;
-    password: string;
-    remember: boolean;
-  }) => Promise<void>;
-  register: (input: {
-    name: string;
-    email: string;
-    password: string;
-  }) => Promise<void>;
-  logout: () => void;
-}
-
 const ACCOUNTS_KEY = 'tnbts.auth.accounts';
 const SESSION_KEY = 'tnbts.auth.session';
+
+// Temporary development-only accounts for staff roles, seeded into local
+// storage alongside visitor accounts so the single /login form can resolve
+// any of them by username. Clearly not production credentials — swap this
+// whole module for real backend authentication later.
+const SEED_STAFF_ACCOUNTS: StoredAccount[] = [
+  {
+    name: 'Petugas Gate',
+    role: 'gate',
+    username: 'gate',
+    password: 'gate12345',
+    gateName: 'Cemoro Lawang',
+    destinationLabel: 'Gunung Bromo',
+  },
+  {
+    name: 'Admin TNBTS',
+    role: 'admin',
+    username: 'admin',
+    password: 'admin12345',
+  },
+];
 
 // Local-only stand-in until a real backend exists; accounts and sessions
 // live in this browser only and never leave the device.
 function readAccounts(): StoredAccount[] {
+  let accounts: StoredAccount[] = [];
   try {
     const raw = localStorage.getItem(ACCOUNTS_KEY);
-    return raw ? (JSON.parse(raw) as StoredAccount[]) : [];
+    accounts = raw ? (JSON.parse(raw) as StoredAccount[]) : [];
   } catch {
-    return [];
+    accounts = [];
   }
+
+  const missingSeeds = SEED_STAFF_ACCOUNTS.filter(
+    (seed) => !accounts.some((a) => a.username === seed.username)
+  );
+  if (missingSeeds.length > 0) {
+    accounts = [...accounts, ...missingSeeds];
+    writeAccounts(accounts);
+  }
+  return accounts;
 }
 
 function writeAccounts(accounts: StoredAccount[]) {
@@ -77,6 +97,33 @@ function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function toSessionUser(account: StoredAccount): AuthUser {
+  return {
+    name: account.name,
+    role: account.role ?? 'pengunjung',
+    email: account.email,
+    username: account.username,
+    gateName: account.gateName,
+    destinationLabel: account.destinationLabel,
+  };
+}
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  status: 'idle' | 'loading';
+  login: (input: {
+    identity: string;
+    password: string;
+    remember: boolean;
+  }) => Promise<AuthUser>;
+  register: (input: {
+    name: string;
+    email: string;
+    password: string;
+  }) => Promise<AuthUser>;
+  logout: () => void;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -84,11 +131,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<'idle' | 'loading'>('idle');
 
   const login = async ({
-    email,
+    identity,
     password,
     remember,
   }: {
-    email: string;
+    identity: string;
     password: string;
     remember: boolean;
   }) => {
@@ -96,21 +143,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await delay(650);
       const accounts = readAccounts();
-      const normalizedEmail = email.trim().toLowerCase();
-      const account = accounts.find((a) => a.email === normalizedEmail);
+      const normalized = identity.trim().toLowerCase();
+      const account = accounts.find(
+        (a) =>
+          (a.email && a.email.toLowerCase() === normalized) ||
+          (a.username && a.username.toLowerCase() === normalized)
+      );
       if (!account || account.password !== password) {
         throw new AuthError('INVALID_CREDENTIALS');
       }
-      const sessionUser: AuthUser = {
-        name: account.name,
-        email: account.email,
-        role: account.role ?? 'pengunjung',
-      };
+      const sessionUser = toSessionUser(account);
       sessionStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_KEY);
       const store = remember ? localStorage : sessionStorage;
       store.setItem(SESSION_KEY, JSON.stringify(sessionUser));
       setUser(sessionUser);
+      return sessionUser;
     } finally {
       setStatus('idle');
     }
@@ -140,13 +188,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         role: 'pengunjung',
       };
       writeAccounts([...accounts, newAccount]);
-      const sessionUser: AuthUser = {
-        name: newAccount.name,
-        email: newAccount.email,
-        role: newAccount.role,
-      };
+      const sessionUser = toSessionUser(newAccount);
       localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
       setUser(sessionUser);
+      return sessionUser;
     } finally {
       setStatus('idle');
     }
