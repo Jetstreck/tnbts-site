@@ -9,7 +9,7 @@ interface CountStepperProps {
 
 export function CountStepper({ value, onChange, min = 0, max = 10 }: CountStepperProps) {
   return (
-    <div className="flex h-10 items-center justify-between rounded-lg border border-[#cdd4d1] bg-white px-2">
+    <div className="flex h-11 items-center justify-between rounded-lg border border-[#cdd4d1] bg-white px-2">
       <button
         type="button"
         onClick={() => onChange(Math.max(min, value - 1))}

@@ -240,7 +240,7 @@ export function BookingWizardPage() {
               <section className="grid gap-6 sm:grid-cols-2">
                 <div>
                   <h2 className="text-[15px] font-semibold text-[#121b17]">Pintu masuk</h2>
-                  <p className="mt-1 text-[13px] text-[#78827e]">
+                  <p className="mt-1 min-h-10 text-[13px] text-[#78827e]">
                     Tiket hanya berlaku di pintu masuk untuk site yang dipesan.
                   </p>
                   <select
@@ -258,7 +258,7 @@ export function BookingWizardPage() {
 
                 <div>
                   <h2 className="text-[15px] font-semibold text-[#121b17]">Jumlah pengunjung</h2>
-                  <p className="mt-1 text-[13px] text-[#78827e]">Maksimal 10 orang per booking.</p>
+                  <p className="mt-1 min-h-10 text-[13px] text-[#78827e]">Maksimal 10 orang per booking.</p>
                   <div className="mt-3">
                     <CountStepper value={participants.length} onChange={setVisitorCount} min={1} max={10} />
                   </div>
