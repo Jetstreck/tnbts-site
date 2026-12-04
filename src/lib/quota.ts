@@ -1,18 +1,18 @@
 import type { DestinationId, VisitorNationality } from '../types/tnbts';
 
-const MAX_CAPACITY: Record<DestinationId, number> = {
+export const MAX_CAPACITY: Record<DestinationId, number> = {
   bromo: 800,
   semeru: 150,
   'ranu-regulo': 200,
 };
 
-const BASE_PRICE_WNI: Record<DestinationId, { normal: number; holiday: number }> = {
+export const BASE_PRICE_WNI: Record<DestinationId, { normal: number; holiday: number }> = {
   bromo: { normal: 29000, holiday: 34000 },
   semeru: { normal: 19000, holiday: 24000 },
   'ranu-regulo': { normal: 15000, holiday: 20000 },
 };
 
-const WNA_MULTIPLIER = 7;
+export const WNA_MULTIPLIER = 7;
 
 export const INSURANCE_PER_PERSON_PER_DAY = 2500;
 export const VEHICLE_PRICE = { jeep: 20000, motorcycle: 5000 };

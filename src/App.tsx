@@ -41,7 +41,18 @@ import { GateScanPage } from './pages/gate/GateScanPage';
 import { GateHistoryPage } from './pages/gate/GateHistoryPage';
 import { GateQuotaPage } from './pages/gate/GateQuotaPage';
 import { RequireAdmin } from './components/admin/RequireAdmin';
+import { AdminDashboardProvider } from './lib/adminStore';
+import { AdminDashboardLayout } from './components/admin/AdminDashboardLayout';
 import { AdminOverviewPage } from './pages/admin/AdminOverviewPage';
+import { AdminBookingListPage } from './pages/admin/AdminBookingListPage';
+import { AdminBookingDetailPage } from './pages/admin/AdminBookingDetailPage';
+import { AdminQuotaPage } from './pages/admin/AdminQuotaPage';
+import { AdminPricingPage } from './pages/admin/AdminPricingPage';
+import { AdminPaymentsPage } from './pages/admin/AdminPaymentsPage';
+import { AdminRefundPage } from './pages/admin/AdminRefundPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminReportsPage } from './pages/admin/AdminReportsPage';
+import { AdminActivityLogPage } from './pages/admin/AdminActivityLogPage';
 import type { ReactNode } from 'react';
 import type { DestinationId } from './types/tnbts';
 
@@ -81,6 +92,16 @@ function GateRoute({ children }: { children: ReactNode }) {
         <GateDashboardLayout>{children}</GateDashboardLayout>
       </GateDashboardProvider>
     </RequireGate>
+  );
+}
+
+function AdminRoute({ children }: { children: ReactNode }) {
+  return (
+    <RequireAdmin>
+      <AdminDashboardProvider>
+        <AdminDashboardLayout>{children}</AdminDashboardLayout>
+      </AdminDashboardProvider>
+    </RequireAdmin>
   );
 }
 
@@ -268,9 +289,81 @@ export function App() {
             <Route
               path="/admin"
               element={
-                <RequireAdmin>
+                <AdminRoute>
                   <AdminOverviewPage />
-                </RequireAdmin>
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/booking"
+              element={
+                <AdminRoute>
+                  <AdminBookingListPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/booking/:id"
+              element={
+                <AdminRoute>
+                  <AdminBookingDetailPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/kuota"
+              element={
+                <AdminRoute>
+                  <AdminQuotaPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/tarif"
+              element={
+                <AdminRoute>
+                  <AdminPricingPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/pembayaran"
+              element={
+                <AdminRoute>
+                  <AdminPaymentsPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/refund"
+              element={
+                <AdminRoute>
+                  <AdminRefundPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/pengguna"
+              element={
+                <AdminRoute>
+                  <AdminUsersPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/laporan"
+              element={
+                <AdminRoute>
+                  <AdminReportsPage />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/log"
+              element={
+                <AdminRoute>
+                  <AdminActivityLogPage />
+                </AdminRoute>
               }
             />
             <Route
