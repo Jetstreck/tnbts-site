@@ -34,8 +34,8 @@ const EXPERIENCES: ExperienceEntry[] = [
     id: 'highland-lakes',
     image: '/images/hero-ranu-regulo.jpg',
     imageAlt: {
-      id: 'Permukaan tenang Ranu Regulo memantulkan hutan cemara pegunungan',
-      en: 'The still surface of Ranu Regulo reflecting montane pine forest',
+      id: 'Danau Ranu Kumbolo berwarna toska dikelilingi punggungan berkabut di jalur pendakian Semeru',
+      en: 'Turquoise waters of Lake Ranu Kumbolo ringed by misty ridgelines along the Semeru trail',
     },
     eyebrow: { id: 'Telaga Pegunungan', en: 'Highland Lakes' },
     title: {

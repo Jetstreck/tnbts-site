@@ -53,12 +53,11 @@ const HERO_SLIDES: HeroSlide[] = [
     id: 'ranu-regulo',
     desktopSrc: '/images/hero-ranu-regulo.jpg',
     mobileSrc: '/images/dest-ranu-regulo.jpg',
-    objectPosition: 'center 55%',
+    objectPosition: 'center 78%',
     alt: {
-      id: 'Permukaan tenang Danau Ranu Regulo memantulkan hutan pegunungan di kaki Semeru',
-      en: 'Calm waters of Lake Ranu Regulo reflecting montane forest at the foot of Semeru',
+      id: 'Danau Ranu Kumbolo berwarna toska dikelilingi punggungan berkabut di jalur pendakian Semeru',
+      en: 'Turquoise waters of Lake Ranu Kumbolo ringed by misty ridgelines along the Semeru trail',
     },
-    extraScrim: true,
   },
   {
     id: 'mount-semeru',
